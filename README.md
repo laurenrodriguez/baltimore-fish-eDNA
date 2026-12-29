@@ -44,7 +44,7 @@ Raw reads are in the NCBI Sequence Read Archive under BioProject PRJNA[XXXXXX].
 
 | Section | Content | Main outputs |
 |---|---|---|
-| 1 | Harmonise taxonomy, PCR-control subtraction, detection thresholds | `output/reads_*.csv`, `samples.csv` |
+| 1 | Harmonize taxonomy, PCR-control subtraction, detection thresholds | `output/reads_*.csv`, `samples.csv` |
 | 2 | Original all-sample analyses, marker comparison, mammal eDNA vs sightings | Fig 5, Fig 6, Supporting Figs 1 and 3 |
 | 3 | Robustness checks (permutation schemes, subsets, depth matching) | `output/sensitivity/`, Supporting Figs 4 and 5 |
 | 4-6 | Supplementary exports, GAM diagnostics, whole-day permutation of prey GAMs | `output/supplement/`, `output/checks/` |
