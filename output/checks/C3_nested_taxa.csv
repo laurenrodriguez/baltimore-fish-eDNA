@@ -1,0 +1,14 @@
+marker,parent,children,samples_parent,samples_parent_and_child
+12S,Belonidae,Belone belone; Scomberesox saurus,1,0
+16S,Chelidonichthys,Chelidonichthys cuculus; Chelidonichthys lucerna,1,1
+16S,Dicentrarchus,Dicentrarchus labrax,1,1
+16S,Gaidropsarus,Gaidropsarus mediterraneus; Gaidropsarus vulgaris,2,1
+16S,Gobius,Gobius niger; Gobius paganellus,6,5
+16S,Merluccius,Merluccius merluccius,1,1
+16S,Pollachius,Pollachius pollachius; Pollachius virens,3,3
+16S,Pomatoschistus,Pomatoschistus microps; Pomatoschistus minutus; Pomatoschistus norvegicus; Pomatoschistus pictus,1,1
+16S,Belonidae,Belone belone; Scomberesox saurus,5,2
+16S,Gobiidae,Crystallogobius linearis; Gobius; Gobius niger; Gobius paganellus; Gobiusculus flavescens; Pomatoschistus; Pomatoschistus microps; Pomatoschistus minutus; Pomatoschistus norvegicus; Pomatoschistus pictus; Thorogobius ephippiatus,2,2
+16S,Mugilidae,Chelon auratus; Mugil cephalus,1,1
+16S,Pleuronectidae,Glyptocephalus cynoglossus; Hippoglossoides; Limanda limanda; Microstomus kitt; Platichthys,11,10
+16S,Triglidae,Chelidonichthys; Chelidonichthys cuculus; Chelidonichthys lucerna,4,3

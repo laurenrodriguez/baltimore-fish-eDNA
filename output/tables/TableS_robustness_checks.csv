@@ -1,0 +1,25 @@
+analysis,check,term,R2,p
+RQ1 PERMANOVA,"batch A, taxa >=10%",doy_c,0.05034416881032418,0.001
+RQ1 PERMANOVA,"batch A, taxa >=10%",doy_c2,0.02866379562443368,0.009
+RQ1 PERMANOVA,"batch A, taxa >=10%",log_dist,0.02859474621036831,0.005
+RQ1 PERMANOVA,"all samples, taxa >=5%",doy_c,0.05508694025258565,0.001
+RQ1 PERMANOVA,"all samples, taxa >=5%",doy_c2,0.03413788895920721,0.001
+RQ1 PERMANOVA,"all samples, taxa >=5%",log_dist,0.03284862732208317,0.001
+RQ1 PERMANOVA,16S (both-marker samples),doy_c,0.054165711854159845,0.001
+RQ1 PERMANOVA,16S (both-marker samples),doy_c2,0.04009839253906424,0.001
+RQ1 PERMANOVA,16S (both-marker samples),log_dist,0.03530459116925742,0.001
+RQ1 PERMANOVA,12S (all),doy_c,0.04511518472818126,0.001
+RQ1 PERMANOVA,12S (all),doy_c2,0.03872510805025647,0.001
+RQ1 PERMANOVA,12S (all),log_dist,0.04001128385686583,0.002
+RQ1 PERMANOVA,12S+16S combined (both-marker samples),doy_c,0.05223260919326819,0.001
+RQ1 PERMANOVA,12S+16S combined (both-marker samples),doy_c2,0.042452265318449575,0.001
+RQ1 PERMANOVA,12S+16S combined (both-marker samples),log_dist,0.039278246601418675,0.001
+RQ1 sprat eDNA index GAM,batch A,s(doy),NA,0.006303820476660504
+RQ1 prey GAM: Sprat,batch A,s(doy),NA,0.6592623876166591
+RQ1 prey GAM: Herring,batch A,s(doy),NA,0.6642125130402604
+RQ1 prey GAM: Sardine,batch A,s(doy),NA,0.6592623876166591
+RQ1 prey GAM: Sandeels,batch A,s(doy),NA,0.6592623876166591
+RQ1 prey GAM: Scad,batch A,s(doy),NA,0.6642125130402604
+RQ3 PERMANOVA,group: batch A,encounter_group,0.0916078964812509,0.001
+RQ3 PERMANOVA,group: taxa >=5%,encounter_group,0.06450294308988458,0.001
+RQ3 PERMANOVA,feeding: batch A,feeding,0.03263671122394925,0.099

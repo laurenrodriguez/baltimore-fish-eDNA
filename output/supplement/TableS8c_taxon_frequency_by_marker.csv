@@ -1,0 +1,180 @@
+marker,taxon,samples,n,rank,freq
+12S,Clupea/Sprattus,70,90,species pair,0.7777777777777778
+12S,Ammodytidae,29,90,family,0.32222222222222224
+12S,Labrus bergylta,26,90,species,0.28888888888888886
+12S,Sardina pilchardus,24,90,species,0.26666666666666666
+12S,Pollachius pollachius,19,90,species,0.2111111111111111
+12S,Ciliata septentrionalis,15,90,species,0.16666666666666666
+12S,Ctenolabrus rupestris,15,90,species,0.16666666666666666
+12S,Microstomus kitt,15,90,species,0.16666666666666666
+12S,Scomber scombrus,15,90,species,0.16666666666666666
+12S,Lipophrys pholis,13,90,species,0.14444444444444443
+12S,Trachurus trachurus,13,90,species,0.14444444444444443
+12S,Chelidonichthys cuculus,12,90,species,0.13333333333333333
+12S,Taurulus bubalis,12,90,species,0.13333333333333333
+12S,Callionymus lyra,11,90,species,0.12222222222222222
+12S,Conger conger,11,90,species,0.12222222222222222
+12S,Micromesistius poutassou,11,90,species,0.12222222222222222
+12S,Trisopterus minutus,11,90,species,0.12222222222222222
+12S,Parablennius gattorugine,10,90,species,0.1111111111111111
+12S,Solea solea,10,90,species,0.1111111111111111
+12S,Symphodus,10,90,genus,0.1111111111111111
+12S,Dicentrarchus labrax,8,90,species,0.08888888888888889
+12S,Lophius piscatorius,8,90,species,0.08888888888888889
+12S,Melanogrammus aeglefinus,8,90,species,0.08888888888888889
+12S,Belone belone,7,90,species,0.07777777777777778
+12S,Coryphoblennius galerita,7,90,species,0.07777777777777778
+12S,Anguilla anguilla,6,90,species,0.06666666666666667
+12S,Ciliata mustela,6,90,species,0.06666666666666667
+12S,Liparis montagui,6,90,species,0.06666666666666667
+12S,Mola mola,6,90,species,0.06666666666666667
+12S,Raniceps raninus,5,90,species,0.05555555555555555
+12S,Capros aper,4,90,species,0.044444444444444446
+12S,Cetorhinus maximus,4,90,species,0.044444444444444446
+12S,Gobius niger,4,90,species,0.044444444444444446
+12S,Hippoglossoides,4,90,genus,0.044444444444444446
+12S,Micrenophrys lilljeborgii,4,90,species,0.044444444444444446
+12S,Salmo trutta,4,90,species,0.044444444444444446
+12S,Scomberesox saurus,4,90,species,0.044444444444444446
+12S,Syngnathus acus,4,90,species,0.044444444444444446
+12S,Atherina,3,90,genus,0.03333333333333333
+12S,Chelon ramada,3,90,species,0.03333333333333333
+12S,Crystallogobius linearis,3,90,species,0.03333333333333333
+12S,Limanda limanda,3,90,species,0.03333333333333333
+12S,Microchirus variegatus,3,90,species,0.03333333333333333
+12S,Pholis gunnellus,3,90,species,0.03333333333333333
+12S,Pollachius virens,3,90,species,0.03333333333333333
+12S,Scyliorhinus canicula,3,90,species,0.03333333333333333
+12S,Zeugopterus punctatus,3,90,species,0.03333333333333333
+12S,Callionymus reticulatus,2,90,species,0.022222222222222223
+12S,Gasterosteus aculeatus,2,90,species,0.022222222222222223
+12S,Glyptocephalus cynoglossus,2,90,species,0.022222222222222223
+12S,Gobius paganellus,2,90,species,0.022222222222222223
+12S,Merluccius merluccius,2,90,species,0.022222222222222223
+12S,Phycis blennoides,2,90,species,0.022222222222222223
+12S,Platichthys,2,90,genus,0.022222222222222223
+12S,Scyliorhinus stellaris,2,90,species,0.022222222222222223
+12S,Spinachia spinachia,2,90,species,0.022222222222222223
+12S,Zeugopterus norvegicus,2,90,species,0.022222222222222223
+12S,Zeus faber,2,90,species,0.022222222222222223
+12S,Apletodon dentatus,1,90,species,0.011111111111111112
+12S,Belonidae,1,90,family,0.011111111111111112
+12S,Callionymus maculatus,1,90,species,0.011111111111111112
+12S,Dipturus oxyrinchus,1,90,species,0.011111111111111112
+12S,Echiodon drummondii,1,90,species,0.011111111111111112
+12S,Gadus morhua,1,90,species,0.011111111111111112
+12S,Labrus mixtus,1,90,species,0.011111111111111112
+12S,Lepidorhombus whiffiagonis,1,90,species,0.011111111111111112
+12S,Lophius budegassa,1,90,species,0.011111111111111112
+12S,Molva molva,1,90,species,0.011111111111111112
+12S,Mullus surmuletus,1,90,species,0.011111111111111112
+12S,Phoxinus phoxinus,1,90,species,0.011111111111111112
+12S,Pleuronectes platessa,1,90,species,0.011111111111111112
+12S,Pomatoschistus minutus,1,90,species,0.011111111111111112
+12S,Pomatoschistus pictus,1,90,species,0.011111111111111112
+12S,Salmo salar,1,90,species,0.011111111111111112
+12S,Scophthalmus maximus,1,90,species,0.011111111111111112
+12S,Trisopterus esmarkii,1,90,species,0.011111111111111112
+16S,Sprattus sprattus,95,101,species,0.9405940594059405
+16S,Ammodytidae,48,101,family,0.4752475247524752
+16S,Clupea harengus,45,101,species,0.44554455445544555
+16S,Sardina pilchardus,44,101,species,0.43564356435643564
+16S,Pollachius pollachius,41,101,species,0.40594059405940597
+16S,Labrus bergylta,35,101,species,0.3465346534653465
+16S,Ctenolabrus rupestris,30,101,species,0.297029702970297
+16S,Conger conger,29,101,species,0.2871287128712871
+16S,Micromesistius poutassou,29,101,species,0.2871287128712871
+16S,Callionymus lyra,27,101,species,0.26732673267326734
+16S,Microstomus kitt,26,101,species,0.25742574257425743
+16S,Symphodus,24,101,genus,0.2376237623762376
+16S,Ciliata mustela,23,101,species,0.22772277227722773
+16S,Lipophrys pholis,23,101,species,0.22772277227722773
+16S,Gobius niger,20,101,species,0.19801980198019803
+16S,Parablennius gattorugine,20,101,species,0.19801980198019803
+16S,Gaidropsarus mediterraneus,19,101,species,0.18811881188118812
+16S,Taurulus bubalis,18,101,species,0.1782178217821782
+16S,Trachurus trachurus,18,101,species,0.1782178217821782
+16S,Anguilla anguilla,17,101,species,0.16831683168316833
+16S,Dicentrarchus labrax,17,101,species,0.16831683168316833
+16S,Lophius piscatorius,16,101,species,0.15841584158415842
+16S,Chelidonichthys cuculus,15,101,species,0.1485148514851485
+16S,Parablennius ruber,14,101,species,0.13861386138613863
+16S,Hippoglossoides,13,101,genus,0.12871287128712872
+16S,Pholis gunnellus,13,101,species,0.12871287128712872
+16S,Limanda limanda,12,101,species,0.1188118811881188
+16S,Solea solea,12,101,species,0.1188118811881188
+16S,Belone belone,11,101,species,0.10891089108910891
+16S,Liparis montagui,11,101,species,0.10891089108910891
+16S,Merlangius merlangus,11,101,species,0.10891089108910891
+16S,Pleuronectidae,11,101,family,0.10891089108910891
+16S,Crystallogobius linearis,9,101,species,0.0891089108910891
+16S,Gaidropsarus vulgaris,9,101,species,0.0891089108910891
+16S,Merluccius merluccius,9,101,species,0.0891089108910891
+16S,Mugil cephalus,9,101,species,0.0891089108910891
+16S,Zeugopterus norvegicus,8,101,species,0.07920792079207921
+16S,Gobius paganellus,7,101,species,0.06930693069306931
+16S,Melanogrammus aeglefinus,7,101,species,0.06930693069306931
+16S,Raniceps raninus,7,101,species,0.06930693069306931
+16S,Gobius,6,101,genus,0.0594059405940594
+16S,Platichthys,6,101,genus,0.0594059405940594
+16S,Salmo trutta,6,101,species,0.0594059405940594
+16S,Scomberesox saurus,6,101,species,0.0594059405940594
+16S,Belonidae,5,101,family,0.04950495049504951
+16S,Capros aper,5,101,species,0.04950495049504951
+16S,Centrolabrus exoletus,5,101,species,0.04950495049504951
+16S,Microchirus variegatus,5,101,species,0.04950495049504951
+16S,Mola mola,5,101,species,0.04950495049504951
+16S,Scomber scombrus,5,101,species,0.04950495049504951
+16S,Thorogobius ephippiatus,5,101,species,0.04950495049504951
+16S,Callionymus maculatus,4,101,species,0.039603960396039604
+16S,Chelidonichthys lucerna,4,101,species,0.039603960396039604
+16S,Glyptocephalus cynoglossus,4,101,species,0.039603960396039604
+16S,Labrus mixtus,4,101,species,0.039603960396039604
+16S,Pomatoschistus minutus,4,101,species,0.039603960396039604
+16S,Salmo salar,4,101,species,0.039603960396039604
+16S,Syngnathus acus,4,101,species,0.039603960396039604
+16S,Triglidae,4,101,family,0.039603960396039604
+16S,Trisopterus luscus,4,101,species,0.039603960396039604
+16S,Zeugopterus punctatus,4,101,species,0.039603960396039604
+16S,Agonus cataphractus,3,101,species,0.0297029702970297
+16S,Atherina,3,101,genus,0.0297029702970297
+16S,Chirolophis ascanii,3,101,species,0.0297029702970297
+16S,Enchelyopus cimbrius,3,101,species,0.0297029702970297
+16S,Gasterosteus aculeatus,3,101,species,0.0297029702970297
+16S,Gobiusculus flavescens,3,101,species,0.0297029702970297
+16S,Pollachius,3,101,genus,0.0297029702970297
+16S,Pomatoschistus microps,3,101,species,0.0297029702970297
+16S,Scophthalmus rhombus,3,101,species,0.0297029702970297
+16S,Arnoglossus laterna,2,101,species,0.019801980198019802
+16S,Chelon auratus,2,101,species,0.019801980198019802
+16S,Entelurus aequoreus,2,101,species,0.019801980198019802
+16S,Gaidropsarus,2,101,genus,0.019801980198019802
+16S,Gobiidae,2,101,family,0.019801980198019802
+16S,Lepidorhombus whiffiagonis,2,101,species,0.019801980198019802
+16S,Molva molva,2,101,species,0.019801980198019802
+16S,Perciformes,2,101,order or above,0.019801980198019802
+16S,Pollachius virens,2,101,species,0.019801980198019802
+16S,Spinachia spinachia,2,101,species,0.019801980198019802
+16S,Syngnathus rostellatus,2,101,species,0.019801980198019802
+16S,Actinopteri,1,101,order or above,0.009900990099009901
+16S,Alosa,1,101,genus,0.009900990099009901
+16S,Apletodon incognitus,1,101,species,0.009900990099009901
+16S,Arnoglossus imperialis,1,101,species,0.009900990099009901
+16S,Cetorhinus maximus,1,101,species,0.009900990099009901
+16S,Chelidonichthys,1,101,genus,0.009900990099009901
+16S,Coryphoblennius galerita,1,101,species,0.009900990099009901
+16S,Cyclopterus lumpus,1,101,species,0.009900990099009901
+16S,Dicentrarchus,1,101,genus,0.009900990099009901
+16S,Engraulis encrasicolus,1,101,species,0.009900990099009901
+16S,Gadus morhua,1,101,species,0.009900990099009901
+16S,Lipophrys trigloides,1,101,species,0.009900990099009901
+16S,Lophius budegassa,1,101,species,0.009900990099009901
+16S,Merluccius,1,101,genus,0.009900990099009901
+16S,Mugilidae,1,101,family,0.009900990099009901
+16S,Phycis,1,101,genus,0.009900990099009901
+16S,Pomatoschistus,1,101,genus,0.009900990099009901
+16S,Pomatoschistus norvegicus,1,101,species,0.009900990099009901
+16S,Pomatoschistus pictus,1,101,species,0.009900990099009901
+16S,Rutilus rutilus,1,101,species,0.009900990099009901
+16S,Tinca tinca,1,101,species,0.009900990099009901
+16S,Zeus faber,1,101,species,0.009900990099009901

@@ -1,0 +1,19 @@
+"p_BH","set","permutation","group1","group2","n","days","df","R2","F","p","days_with_both_groups"
+0.06,"4 groups (primary)","within-day","Common dolphin only","Grey seal",44,28,1,0.0595711842294125,3.08238036753682,0.02,7
+0.884,"4 groups (primary)","within-day","Common dolphin only","Minke present",58,32,1,0.0143016991009824,0.917356341018895,0.881,6
+0.884,"4 groups (primary)","within-day","Common dolphin only","None recorded",40,28,1,0.0360829428475142,1.59384861600197,0.884,2
+0.006,"4 groups (primary)","within-day","Grey seal","Minke present",52,30,1,0.0644844011021209,3.94234371454181,0.001,7
+0.222,"4 groups (primary)","within-day","Grey seal","None recorded",34,25,1,0.0880424284102487,3.21448371123509,0.148,4
+0.126,"4 groups (primary)","within-day","Minke present","None recorded",48,27,1,0.0269805922509427,1.41260722767072,0.063,5
+0.276,"single-species encounters","within-day","Common dolphin only","Grey seal only",42,28,1,0.0566737125270541,2.78272206196744,0.048,6
+1,"single-species encounters","within-day","Common dolphin only","Minke only",43,27,1,0.0181725369090639,0.857494076381792,1,2
+1,"single-species encounters","within-day","Common dolphin only","None recorded",40,28,1,0.0360829428475142,1.59384861600197,0.907,2
+0.357,"single-species encounters","within-day","Grey seal only","Minke only",35,26,1,0.0822271099643342,3.24932576945121,0.238,1
+0.328,"single-species encounters","within-day","Grey seal only","None recorded",32,24,1,0.0866375601156162,2.95696281314213,0.164,4
+0.276,"single-species encounters","within-day","Minke only","None recorded",33,19,1,0.0339027242822081,1.19499775712146,0.092,4
+0.002,"single-species encounters","free","Common dolphin only","Grey seal only",42,28,1,0.0566737125270541,2.78272206196744,0.001,6
+0.623,"single-species encounters","free","Common dolphin only","Minke only",43,27,1,0.0181725369090639,0.857494076381792,0.623,2
+0.1125,"single-species encounters","free","Common dolphin only","None recorded",40,28,1,0.0360829428475142,1.59384861600197,0.075,2
+0.002,"single-species encounters","free","Grey seal only","Minke only",35,26,1,0.0822271099643342,3.24932576945121,0.001,1
+0.002,"single-species encounters","free","Grey seal only","None recorded",32,24,1,0.0866375601156162,2.95696281314213,0.001,4
+0.2892,"single-species encounters","free","Minke only","None recorded",33,19,1,0.0339027242822081,1.19499775712146,0.241,4

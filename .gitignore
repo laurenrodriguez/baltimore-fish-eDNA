@@ -1,0 +1,20 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*_cache/
+*_files/
+Baltimore_eDNA_analysis.html
+
+# raw sequence data live in NCBI SRA, not in this repository
+*.fastq
+*.fastq.gz
+*.tgz
+
+# provider reports and credentials
+*Analysis_of_the_fish_community*.pdf
+*.env
+
+# OS
+.DS_Store
+Thumbs.db

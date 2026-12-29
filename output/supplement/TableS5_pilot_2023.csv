@@ -1,0 +1,7 @@
+sample,date,megafauna_recorded,feeding,notes,vertebrate_reads_180_200bp,bacterial_reads_254_258bp,bacterial_share,fish_taxa_12S,fish_detected,marine_mammal_reads
+B2W,2023-08-14,none recorded,No,No animal in sight,15547,90280,0.853,1,Cepola macrophthalma (5938),Megaptera novaeangliae (783)
+B3W,2023-08-15,Harbour porpoise,No,Multiple animals within 10 m of boat,1866,95907,0.981,0,,none
+B5W,2023-08-24,Bottlenose dolphin,Yes,"10-20 animals, possibly feeding",32471,107285,0.768,2,Sprattus sprattus (7853); Dicentrarchus labrax (5),none
+B6W,2023-08-25,Nbw (as recorded; Bantry Bay),No,Bantry Bay,45861,26941,0.37,8,Pollachius pollachius (16204); Scomberesox saurus (8108); Triglinae (subfamily) (4094); Scomber scombrus (3392); Labrus bergylta (2029); Gadus morhua (1467); Conger conger (1339); Labrus mixtus (596),Tursiops truncatus (8094); Odontoceti (order) (305)
+B7W,2023-10-01,Fin whale,Yes,Feeding,26872,57709,0.682,0,,Balaenoptera physalus (13716)
+B8W,2023-10-24,"Common dolphin, minke whale",Yes,Feeding,115968,24915,0.177,1,Sprattus sprattus (96949),Delphinus delphis (680)

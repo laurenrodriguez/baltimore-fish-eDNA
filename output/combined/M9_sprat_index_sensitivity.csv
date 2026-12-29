@@ -1,0 +1,6 @@
+treatment,n,p_doy,p_dist,p_group,n_at_0,n_at_1
+"Beta GAM, values moved to 1e-4 and 1 - 1e-4 (main)",92,0.0185130493280702,0.684741329589731,0.0395979700088501,4,3
+"Beta GAM, values moved to 1e-3 and 1 - 1e-3",92,0.0244545110486075,0.60031608858322,0.0328111206461536,4,3
+"Beta GAM, boundary samples removed",85,0.449776041699687,0.280804366301477,0.00778611432143495,4,3
+"Binomial GAMM, sprat vs other fish reads (observation-level random effect)",92,0.00922500156933226,0.854048437301059,0.154431231924616,4,3
+"Beta GAM without day random effect, whole-day permutation",92,0.08,NA,NA,4,3

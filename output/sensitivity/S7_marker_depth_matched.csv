@@ -1,0 +1,5 @@
+comparison,median_12S,median_16S,median_paired_difference,difference_95pct_range,p_paired_wilcoxon,prop_iterations_p_lt_05
+"Full depth, analysis taxa (primary)",4,8,4,NA,6.643164908686479e-15,NA
+"Full depth, genus-harmonised units",4,7.5,4,NA,1.907592215262971e-14,NA
+"Matched depth (200 subsamples), analysis taxa",4,8,4,4 to 4,1.0004426495300471e-14,1
+"Matched depth (200 subsamples), genus-harmonised units",4,7,3,3 to 3,NA,NA

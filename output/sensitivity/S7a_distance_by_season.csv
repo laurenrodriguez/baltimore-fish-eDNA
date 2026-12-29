@@ -1,0 +1,4 @@
+season,samples,sampling_days,median_m,q25,q75,min_m,max_m
+Spring,18,7,831,463,4304.75,276,21770
+Summer,58,23,847.5,519,2959.5,20,10296
+Autumn,25,10,2163,885,3413,135,8436

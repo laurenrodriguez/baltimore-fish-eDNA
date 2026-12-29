@@ -1,0 +1,13 @@
+species,rule,sighted,sighted_and_detected,detected_not_sighted
+Delphinus delphis,>=10 reads,42,14,11
+Delphinus delphis,+RRA>=0.1% vert,42,14,10
+Balaenoptera acutorostrata,>=10 reads,33,2,1
+Balaenoptera acutorostrata,+RRA>=0.1% vert,33,2,1
+Halichoerus grypus,>=10 reads,19,8,1
+Halichoerus grypus,+RRA>=0.1% vert,19,8,1
+Phocoena phocoena,>=10 reads,3,1,1
+Phocoena phocoena,+RRA>=0.1% vert,3,1,1
+Tursiops truncatus,>=10 reads,3,0,1
+Tursiops truncatus,+RRA>=0.1% vert,3,0,1
+Balaenoptera physalus,>=10 reads,2,0,3
+Balaenoptera physalus,+RRA>=0.1% vert,2,0,3

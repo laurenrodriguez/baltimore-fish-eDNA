@@ -1,0 +1,129 @@
+group,taxon,freq
+Common dolphin only,Ammodytidae,0.28
+Common dolphin only,Anguilla anguilla,0.12
+Common dolphin only,Belone belone,0.12
+Common dolphin only,Callionymus lyra,0.2
+Common dolphin only,Chelidonichthys cuculus,0.12
+Common dolphin only,Ciliata mustela,0.2
+Common dolphin only,Clupea harengus,0.56
+Common dolphin only,Conger conger,0.28
+Common dolphin only,Ctenolabrus rupestris,0.32
+Common dolphin only,Dicentrarchus labrax,0.12
+Common dolphin only,Gaidropsarus mediterraneus,0.08
+Common dolphin only,Gobius niger,0.12
+Common dolphin only,Hippoglossoides,0.12
+Common dolphin only,Labrus bergylta,0.2
+Common dolphin only,Limanda limanda,0.04
+Common dolphin only,Liparis montagui,0.08
+Common dolphin only,Lipophrys pholis,0.04
+Common dolphin only,Lophius piscatorius,0.08
+Common dolphin only,Merlangius merlangus,0.08
+Common dolphin only,Micromesistius poutassou,0.28
+Common dolphin only,Microstomus kitt,0.16
+Common dolphin only,Parablennius gattorugine,0.04
+Common dolphin only,Parablennius ruber,0.08
+Common dolphin only,Pholis gunnellus,0.04
+Common dolphin only,Pleuronectidae,0.04
+Common dolphin only,Pollachius pollachius,0.16
+Common dolphin only,Sardina pilchardus,0.36
+Common dolphin only,Solea solea,0.12
+Common dolphin only,Sprattus sprattus,1
+Common dolphin only,Symphodus,0.12
+Common dolphin only,Taurulus bubalis,0.12
+Common dolphin only,Trachurus trachurus,0.24
+Grey seal,Ammodytidae,0.8421052631578947
+Grey seal,Anguilla anguilla,0.21052631578947367
+Grey seal,Belone belone,0.10526315789473684
+Grey seal,Callionymus lyra,0.42105263157894735
+Grey seal,Chelidonichthys cuculus,0.3684210526315789
+Grey seal,Ciliata mustela,0.3684210526315789
+Grey seal,Clupea harengus,0.42105263157894735
+Grey seal,Conger conger,0.47368421052631576
+Grey seal,Ctenolabrus rupestris,0.3157894736842105
+Grey seal,Dicentrarchus labrax,0.3684210526315789
+Grey seal,Gaidropsarus mediterraneus,0.42105263157894735
+Grey seal,Gobius niger,0.15789473684210525
+Grey seal,Hippoglossoides,0.15789473684210525
+Grey seal,Labrus bergylta,0.7894736842105263
+Grey seal,Limanda limanda,0.21052631578947367
+Grey seal,Liparis montagui,0.3157894736842105
+Grey seal,Lipophrys pholis,0.5789473684210527
+Grey seal,Lophius piscatorius,0.15789473684210525
+Grey seal,Merlangius merlangus,0.21052631578947367
+Grey seal,Micromesistius poutassou,0.15789473684210525
+Grey seal,Microstomus kitt,0.3684210526315789
+Grey seal,Parablennius gattorugine,0.5789473684210527
+Grey seal,Parablennius ruber,0.3684210526315789
+Grey seal,Pholis gunnellus,0.15789473684210525
+Grey seal,Pleuronectidae,0.05263157894736842
+Grey seal,Pollachius pollachius,0.631578947368421
+Grey seal,Sardina pilchardus,0.5263157894736842
+Grey seal,Solea solea,0.2631578947368421
+Grey seal,Sprattus sprattus,0.9473684210526315
+Grey seal,Symphodus,0.631578947368421
+Grey seal,Taurulus bubalis,0.42105263157894735
+Grey seal,Trachurus trachurus,0.2631578947368421
+Minke present,Ammodytidae,0.30303030303030304
+Minke present,Anguilla anguilla,0.15151515151515152
+Minke present,Belone belone,0.06060606060606061
+Minke present,Callionymus lyra,0.12121212121212122
+Minke present,Chelidonichthys cuculus,0.15151515151515152
+Minke present,Ciliata mustela,0.15151515151515152
+Minke present,Clupea harengus,0.36363636363636365
+Minke present,Conger conger,0.12121212121212122
+Minke present,Ctenolabrus rupestris,0.2727272727272727
+Minke present,Dicentrarchus labrax,0.12121212121212122
+Minke present,Gaidropsarus mediterraneus,0.12121212121212122
+Minke present,Gobius niger,0.3333333333333333
+Minke present,Hippoglossoides,0.030303030303030304
+Minke present,Labrus bergylta,0.18181818181818182
+Minke present,Limanda limanda,0.12121212121212122
+Minke present,Liparis montagui,0
+Minke present,Lipophrys pholis,0.12121212121212122
+Minke present,Lophius piscatorius,0.18181818181818182
+Minke present,Merlangius merlangus,0.12121212121212122
+Minke present,Micromesistius poutassou,0.24242424242424243
+Minke present,Microstomus kitt,0.2727272727272727
+Minke present,Parablennius gattorugine,0.06060606060606061
+Minke present,Parablennius ruber,0.030303030303030304
+Minke present,Pholis gunnellus,0.06060606060606061
+Minke present,Pleuronectidae,0.15151515151515152
+Minke present,Pollachius pollachius,0.3333333333333333
+Minke present,Sardina pilchardus,0.3333333333333333
+Minke present,Solea solea,0.12121212121212122
+Minke present,Sprattus sprattus,0.9393939393939394
+Minke present,Symphodus,0.09090909090909091
+Minke present,Taurulus bubalis,0.06060606060606061
+Minke present,Trachurus trachurus,0.15151515151515152
+None recorded,Ammodytidae,0.6666666666666666
+None recorded,Anguilla anguilla,0.2
+None recorded,Belone belone,0.06666666666666667
+None recorded,Callionymus lyra,0.4
+None recorded,Chelidonichthys cuculus,0
+None recorded,Ciliata mustela,0.3333333333333333
+None recorded,Clupea harengus,0.3333333333333333
+None recorded,Conger conger,0.3333333333333333
+None recorded,Ctenolabrus rupestris,0.2
+None recorded,Dicentrarchus labrax,0.13333333333333333
+None recorded,Gaidropsarus mediterraneus,0.13333333333333333
+None recorded,Gobius niger,0
+None recorded,Hippoglossoides,0.13333333333333333
+None recorded,Labrus bergylta,0.3333333333333333
+None recorded,Limanda limanda,0.06666666666666667
+None recorded,Liparis montagui,0.13333333333333333
+None recorded,Lipophrys pholis,0.06666666666666667
+None recorded,Lophius piscatorius,0.13333333333333333
+None recorded,Merlangius merlangus,0.06666666666666667
+None recorded,Micromesistius poutassou,0.3333333333333333
+None recorded,Microstomus kitt,0.3333333333333333
+None recorded,Parablennius gattorugine,0.13333333333333333
+None recorded,Parablennius ruber,0.13333333333333333
+None recorded,Pholis gunnellus,0.13333333333333333
+None recorded,Pleuronectidae,0.13333333333333333
+None recorded,Pollachius pollachius,0.6666666666666666
+None recorded,Sardina pilchardus,0.3333333333333333
+None recorded,Solea solea,0
+None recorded,Sprattus sprattus,0.9333333333333333
+None recorded,Symphodus,0.13333333333333333
+None recorded,Taurulus bubalis,0.13333333333333333
+None recorded,Trachurus trachurus,0.13333333333333333

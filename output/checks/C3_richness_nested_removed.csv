@@ -1,0 +1,3 @@
+version,median_12S,median_16S,wilcox_p,samples_changed_12S,samples_changed_16S
+As analysed,4,8,6.643164908686479e-15,0,0
+Nested parents removed when a child is present,4,8,7.37321361390431e-15,0,25

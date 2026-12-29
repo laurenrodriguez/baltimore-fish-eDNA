@@ -1,0 +1,7 @@
+species,sighted,n,detected,prop_detected
+Balaenoptera acutorostrata,FALSE,70,1,0.014285714285714285
+Balaenoptera acutorostrata,TRUE,33,2,0.06060606060606061
+Delphinus delphis,FALSE,61,11,0.18032786885245902
+Delphinus delphis,TRUE,42,14,0.3333333333333333
+Halichoerus grypus,FALSE,84,1,0.011904761904761904
+Halichoerus grypus,TRUE,19,8,0.42105263157894735

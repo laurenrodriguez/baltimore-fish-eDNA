@@ -1,0 +1,18 @@
+Kruskal-Wallis distance ~ season: chi2 = 2.22 p = 0.33 
+Shared 1.5km cells: 2 | samples: 23 | shared 3km cells: 3 | samples: 38 
+
+Spring Summer Autumn 
+     7     25      6 
+Feeding counts:
+# A tibble: 4 x 3
+  encounter_group     feeding     n
+  <chr>               <fct>   <int>
+1 Common dolphin only No          8
+2 Common dolphin only Yes        17
+3 Minke present       No          9
+4 Minke present       Yes        24
+# A tibble: 1 x 2
+   days days_with_both
+  <int>          <int>
+1    32              7
+Genus-unit Wilcoxon: V = 72.5 p = 1.91e-14 

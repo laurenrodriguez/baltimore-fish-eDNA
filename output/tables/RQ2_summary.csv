@@ -1,0 +1,21 @@
+stat,value
+samples,88
+taxa total,116
+taxa both,60
+taxa 12S only,16
+taxa 16S only,40
+families both,35
+families 12S only,4
+families 16S only,6
+median taxa/sample 12S,4
+median taxa/sample 16S,8
+median shared/sample,3
+Wilcoxon V,64.5
+Wilcoxon p,1.5281697878903647e-14
+McNemar taxa tested,56
+McNemar BH<0.05,22
+  of which favour 16S,20
+  of which favour 12S,2
+Chao2 12S,90.55991735537191
+Chao2 16S,117.97520661157026
+Chao2 combined,133.43295454545455

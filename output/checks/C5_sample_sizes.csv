@@ -1,0 +1,10 @@
+analysis,marker,samples,days
+Samples collected,-,103,40
+"Retained, 12S",12S,90,40
+"Retained, 16S",16S,101,40
+Retained by both (marker comparison),both,88,39
+"Seasonal PERMANOVA, indicators, prey GAMs, sprat index",16S,101,40
+Encounter-group PERMANOVA and indicators (4 groups),16S,92,40
+Single-species encounter sensitivity,16S,75,NA
+"Feeding (minke/dolphin, feeding recorded)",16S,58,NA
+Marine mammal eDNA vs sightings,12S,103,40

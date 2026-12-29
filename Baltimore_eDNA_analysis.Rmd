@@ -1,0 +1,1912 @@
+---
+title: "Baltimore fish eDNA metabarcoding: analysis notebook"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+# Run from the repository root (the folder that contains input/ and output/).
+knitr::opts_knit$set(root.dir = here::here())
+```
+
+## Packages
+
+```{r packages, eval = FALSE}
+install.packages(c("tidyverse", "vegan", "mgcv", "patchwork", "mapdata", "maps", "scales", "here", "readxl", "writexl"))
+```
+
+Each section below runs in its own environment (`local()`), so objects from one section do not leak into the next. Sections read and write files in `output/`, so run them in order. The full notebook takes roughly 30-60 minutes, mostly in the permutation tests (Sections 3, 9, 11, 12 and 13).
+
+Before running, place the inputs in `input/` (see README). `input/distance_to_shore.csv` and the map layers were produced with the Python scripts `02_distance_to_shore.py` and `02b_map_layers.py`.
+
+## 1. Harmonise taxonomy and build read tables
+
+Reads the AllGenetics tables and taxon maps from `input/`, applies the manual taxonomic review, PCR-control subtraction and detection thresholds (≥10 reads and ≥0.1% of fish reads; samples retained with ≥500 fish reads), and writes the harmonised read and presence/absence tables to `output/`.
+
+```{r s01}
+local({
+# =============================================================================
+# 01_harmonise.R
+# Baltimore 2024 fish eDNA (12S MiFish-U + 16S Fish16S, AllGenetics MetaDillane4)
+# Rebuilds the harmonised per-sample tables from the AllGenetics ASV tables.
+#
+# INPUTS (folder input/):
+#   12S_table_before_filtering.csv   AllGenetics 12S Table 2 (all ASVs, Mitohelper taxonomy)
+#   12S_table_blast_results.csv      AllGenetics 12S Table 4 (same ASVs, NCBI BLAST taxonomy)
+#   16S_table_before_filtering.csv   AllGenetics 16S Table 2 (all ASVs, BLAST taxonomy)
+#   taxon_map_12S.csv / _16S.csv     ASV -> analysis taxon (renames/collapses/drops, with reason)
+#   mammal_map_12S.csv               12S mammal ASVs (BLAST) and whether wild/marine
+#   sample_metadata_2024.xlsx        field metadata for the 103 water samples
+#   Table1_12S.xlsx / Table1_16S.xlsx  AllGenetics Table 1 (PCR rounds etc.)
+#
+# RULES (edit in the CONFIG block):
+#   - fish = classes Actinopteri + Chondrichthyes
+#   - subtract each ASV's max count in the two PCR blanks of that marker
+#   - per sample, an ASV counts only if reads >= MIN_READS and >= MIN_PROP of the
+#     sample's fish reads
+#   - a sample is retained for a marker if it has >= MIN_FISH_READS fish reads
+# =============================================================================
+
+suppressPackageStartupMessages({
+  library(readr); library(readxl); library(dplyr); library(tidyr); library(tibble)
+})
+
+# ---- CONFIG -----------------------------------------------------------------
+IN  <- "input"
+OUT <- "output"; dir.create(OUT, showWarnings = FALSE)
+MIN_READS      <- 10      # per-sample minimum reads for a detection
+MIN_PROP       <- 0.001   # per-sample minimum proportion of fish reads (0.1%)
+MIN_FISH_READS <- 500     # sample retention threshold per marker (was 1000; see archive/)
+BLANKS <- list(`12S` = c("BPCRP1-12S", "BPCRP2-12S"),
+               `16S` = c("BPCRP3-16S", "BPCRP4-16S"))
+
+# ---- helpers ----------------------------------------------------------------
+read_biom_tsv <- function(f) {
+  # AllGenetics tables: line 1 "# Constructed from biom file", line 2 header
+  x <- read_tsv(f, skip = 1, show_col_types = FALSE)
+  names(x)[1] <- "ASV"
+  tax_col <- names(x)[ncol(x)]
+  list(counts = x %>% select(-all_of(tax_col)) %>%
+         mutate(across(-ASV, as.numeric)) %>% column_to_rownames("ASV") %>% as.matrix(),
+       taxonomy = setNames(x[[tax_col]], x$ASV))
+}
+rank_of <- function(tax, p) sub(paste0(".*", p, "([^;]*).*"), "\\1",
+                                ifelse(grepl(p, tax), tax, NA))
+
+# ---- metadata ---------------------------------------------------------------
+meta <- read_excel(file.path(IN, "sample_metadata_2024.xlsx"))
+names(meta) <- c("sample","date","time","month","lat","lon","filter","liters",
+                 "megafauna","feeding","notes")
+meta <- meta %>%
+  filter(filter == "Waterra", grepl("^B[0-9]+W$", sample)) %>%   # 103 Baltimore Waterra samples
+  mutate(date = as.Date(date),
+         doy = as.integer(format(date, "%j")),
+         month = format(date, "%B"),   # from the date; field-sheet month column had B48W/B49W (30 Jun) as July
+         megafauna = ifelse(is.na(megafauna) | trimws(megafauna) %in% c("NA","Na","NaN",""), "", megafauna),
+         feeding = ifelse(is.na(feeding), "NA", feeding))
+
+codes <- c(Cd="Common dolphin", Mw="Minke whale", Gs="Grey seal", Hp="Harbour porpoise",
+           Fw="Fin whale", Bnd="Bottlenose dolphin", Bs="Basking shark", Rd="Risso's dolphin")
+has <- function(m, code) sapply(strsplit(m, ","), function(v) code %in% trimws(v))
+for (k in names(codes)) meta[[paste0("sighted_", k)]] <- has(meta$megafauna, k)
+meta <- meta %>% mutate(
+  sighting = ifelse(megafauna == "", "none recorded", megafauna),
+  encounter_group = case_when(sighted_Mw ~ "Minke present",
+                              megafauna == "Cd" ~ "Common dolphin only",
+                              sighted_Gs ~ "Grey seal",
+                              megafauna == "" ~ "None recorded",
+                              TRUE ~ "Other"))
+
+t1 <- read_excel(file.path(IN, "Table1_12S.xlsx"), skip = 1)
+meta$PCR_rounds_12S <- t1[[12]][match(meta$sample, t1[[1]])]
+meta <- meta %>% mutate(PCR_batch = ifelse(grepl("^1, 8", PCR_rounds_12S),
+                                           "B (Sep 4 - Nov 2)", "A (Apr 20 - Sep 3)"))
+
+# ---- fish tables per marker -------------------------------------------------
+process_marker <- function(marker, counts_file, map_file) {
+  tb  <- read_biom_tsv(file.path(IN, counts_file))
+  map <- read_csv(file.path(IN, map_file), show_col_types = FALSE)
+  map <- map %>% filter(ASV %in% rownames(tb$counts))
+  m   <- tb$counts[map$ASV, , drop = FALSE]
+  blank_max <- apply(tb$counts[map$ASV, BLANKS[[marker]], drop = FALSE], 1, max)
+  cols <- paste0(meta$sample, "-", marker)
+  x <- pmax(m[, cols] - blank_max, 0)                       # blank subtraction
+  tot <- colSums(x)
+  thr <- pmax(MIN_READS, MIN_PROP * tot)
+  x[sweep(x, 2, thr, "<")] <- 0                             # per-sample thresholds
+  keep <- map$analysis_taxon != "DROP"
+  agg <- rowsum(x[keep, , drop = FALSE], map$analysis_taxon[keep])
+  colnames(agg) <- meta$sample
+  fish_reads <- colSums(agg)
+  list(reads = agg, fish_reads = fish_reads,
+       retained = fish_reads >= MIN_FISH_READS, map = map)
+}
+m12 <- process_marker("12S", "12S_table_blast_results.csv", "taxon_map_12S.csv")
+m16 <- process_marker("16S", "16S_table_before_filtering.csv", "taxon_map_16S.csv")
+
+meta <- meta %>% mutate(fish_reads_12S = m12$fish_reads[sample],
+                        fish_reads_16S = m16$fish_reads[sample],
+                        retained_12S = m12$retained[sample],
+                        retained_16S = m16$retained[sample],
+                        retained_both = retained_12S & retained_16S)
+
+# drop samples that failed the marker, and taxa never detected
+r12 <- m12$reads[, meta$retained_12S, drop = FALSE]; r12 <- r12[rowSums(r12) > 0, ]
+r16 <- m16$reads[, meta$retained_16S, drop = FALSE]; r16 <- r16[rowSums(r16) > 0, ]
+
+# ---- combined detection: herring/sprat resolved from 16S --------------------
+taxa <- union(rownames(r12), rownames(r16))
+det <- function(r, s, tx) s %in% colnames(r) && tx %in% rownames(r) && r[tx, s] > 0
+code <- matrix("", length(taxa), nrow(meta), dimnames = list(taxa, meta$sample))
+for (s in meta$sample) for (tx in taxa) {
+  a <- det(r12, s, tx); b <- det(r16, s, tx)
+  code[tx, s] <- if (a && b) "both" else if (a) "12S" else if (b) "16S" else ""
+}
+# a 12S "Clupea/Sprattus" detection becomes support for the 16S species call
+cs <- "Clupea/Sprattus"
+for (s in meta$sample) if (code[cs, s] == "12S") {
+  sp <- intersect(c("Sprattus sprattus","Clupea harengus"), taxa)
+  sp <- sp[code[sp, s] != ""]
+  if (length(sp)) { code[sp, s] <- ifelse(code[sp, s] == "16S", "both", code[sp, s]); code[cs, s] <- "" }
+}
+anyret <- meta$retained_12S | meta$retained_16S
+code <- code[, anyret]; code <- code[rowSums(code != "") > 0, ]
+pa <- (code != "") * 1
+
+# family lookup (from both maps)
+fam <- bind_rows(m12$map, m16$map) %>%
+  mutate(family = rank_of(taxonomy_full, "f__")) %>%
+  filter(analysis_taxon != "DROP", !is.na(family), !grepl("unknown", family)) %>%
+  distinct(analysis_taxon, family) %>% group_by(analysis_taxon) %>% slice(1) %>% ungroup()
+fam <- bind_rows(fam, tibble(analysis_taxon = c("Clupea/Sprattus","Ammodytidae","Pleuronectidae"),
+                             family = c("Clupeidae","Ammodytidae","Pleuronectidae"))) %>%
+  distinct(analysis_taxon, .keep_all = TRUE)
+
+# ---- marine mammals from 12S (reads AllGenetics removed as "Unassigned") ----
+mam_map <- read_csv(file.path(IN, "mammal_map_12S.csv"), show_col_types = FALSE) %>% filter(wild_marine)
+raw12 <- read_biom_tsv(file.path(IN, "12S_table_blast_results.csv"))$counts
+mam <- rowsum(raw12[mam_map$ASV, paste0(meta$sample, "-12S"), drop = FALSE], mam_map$analysis_taxon)
+colnames(mam) <- meta$sample
+
+# ---- write outputs ----------------------------------------------------------
+write_csv(meta, file.path(OUT, "samples.csv"))
+write_csv(as_tibble(r12, rownames = "taxon"), file.path(OUT, "reads_12S.csv"))
+write_csv(as_tibble(r16, rownames = "taxon"), file.path(OUT, "reads_16S.csv"))
+write_csv(as_tibble(code, rownames = "taxon"), file.path(OUT, "detection_codes_combined.csv"))
+write_csv(as_tibble(pa, rownames = "taxon"), file.path(OUT, "PA_combined.csv"))
+write_csv(fam, file.path(OUT, "taxon_family.csv"))
+write_csv(as_tibble(mam, rownames = "taxon"), file.path(OUT, "marine_mammal_reads_12S.csv"))
+
+cat("Samples:", nrow(meta), "| retained 12S:", sum(meta$retained_12S),
+    "| 16S:", sum(meta$retained_16S), "| both:", sum(meta$retained_both), "\n")
+cat("Taxa in combined matrix:", nrow(pa), "\n")
+})
+```
+
+## 2. Core analyses (original all-sample versions)
+
+Seasonal PERMANOVA, dispersion, indicators, prey GAMs and sprat index on all retained samples, marker comparison (Wilcoxon, McNemar, accumulation, Chao2) and marine mammal eDNA vs sightings. Writes Fig 5, Fig 6 and Supporting Figures 1 and 3. Its Fig 2-4 are superseded by Section 17.
+
+```{r s02}
+local({
+# =============================================================================
+# 03_analyses.R  -  final statistics, models and figures for RQ1-RQ3
+# Run after 01_harmonise.R (MIN_FISH_READS = 500) and 02_distance_to_shore.py.
+#
+# Design choices
+#   - 16S is the primary marker for RQ1/RQ3; 12S for RQ2 and mammal detections
+#   - presence/absence (Jaccard); sprat eDNA index is the only read-based response
+#   - covariates: day of year (centred, linear + quadratic) and log10 distance to
+#     shore. Latitude/longitude dropped (small study area; advisor's decision).
+#   - sampling day handled as a random effect (GAM/GLMM) or permutation block
+#   - "common" taxa = detected in >= 10% of 16S samples (sensitivity: >= 5%)
+#   - multiple testing: Benjamini-Hochberg (BH) within each family of tests
+#   - key tests repeated on PCR batch A only (B9W-B86W, 20 Apr - 3 Sep)
+# Package notes: base-R versions of mvabund::anova.manyglm (day-block
+#   permutation) and indicspecies::multipatt(IndVal.g); package calls in comments.
+# =============================================================================
+suppressPackageStartupMessages({
+  library(readr); library(dplyr); library(tidyr); library(tibble); library(purrr)
+  library(mgcv); library(vegan); library(ggplot2); library(patchwork); library(mapdata)
+})
+OUT <- "output"; FIG <- file.path(OUT, "figures"); TAB <- file.path(OUT, "tables")
+dir.create(FIG, showWarnings = FALSE); dir.create(TAB, showWarnings = FALSE)
+set.seed(20241218)
+NPERM <- 999
+SHOW_BATCH <- FALSE        # TRUE = overlay PCR batch A fits in Fig2
+theme_set(theme_classic(base_size = 15) + theme(plot.background = element_rect(fill = "transparent", colour = NA),
+  panel.background = element_rect(fill = "transparent", colour = NA), legend.background = element_rect(fill = "transparent", colour = NA),
+  strip.background = element_blank(), strip.text = element_text(face = "bold")))
+month_levels <- c("April","May","June","July","August","September","October","November")
+log_lines <- character(); say <- function(...) { l <- paste0(...); cat(l, "\n"); log_lines <<- c(log_lines, l) }
+
+# ---- data ---------------------------------------------------------------------
+dist <- read_csv("input/distance_to_shore.csv", show_col_types = FALSE) %>% select(sample, dist_shore_m)
+meta <- read_csv(file.path(OUT, "samples.csv"), show_col_types = FALSE) %>%
+  left_join(dist, by = "sample") %>%
+  mutate(day = factor(date), month = factor(month, levels = month_levels),
+         batchA = grepl("^A", PCR_batch),
+         doy_c = doy - mean(doy), doy_c2 = doy_c^2,                 # centred day of year
+         log_dist = log10(pmax(dist_shore_m, 10)),                  # 10 m floor
+         season = factor(case_when(month %in% c("April","May") ~ "Spring (Apr-May)",
+                                   month %in% c("June","July","August") ~ "Summer (Jun-Aug)",
+                                   TRUE ~ "Autumn (Sep-Nov)"),
+                         levels = c("Spring (Apr-May)","Summer (Jun-Aug)","Autumn (Sep-Nov)")))
+read_mat <- function(f) read_csv(file.path(OUT, f), show_col_types = FALSE) %>% column_to_rownames("taxon") %>% as.matrix()
+r16 <- read_mat("reads_16S.csv"); r12 <- read_mat("reads_12S.csv")
+pa_comb <- read_mat("PA_combined.csv")
+fam <- read_csv(file.path(OUT, "taxon_family.csv"), show_col_types = FALSE)
+mam <- read_mat("marine_mammal_reads_12S.csv")
+
+pa16 <- (r16 > 0) * 1
+m16 <- meta[match(colnames(pa16), meta$sample), ]
+occ16 <- rowMeans(pa16)
+common10 <- names(occ16)[occ16 >= 0.10]; common05 <- names(occ16)[occ16 >= 0.05]
+say("Retained samples - 12S: ", sum(meta$retained_12S), " | 16S: ", sum(meta$retained_16S),
+    " | both: ", sum(meta$retained_both), "  (MIN_FISH_READS = 500)")
+say("16S taxa: ", nrow(pa16), " | common (>=10%): ", length(common10), " | >=5%: ", length(common05),
+    " | sampling days: ", nlevels(droplevels(m16$day)))
+
+prey_levels <- c("Sprat","Herring","Sardine","Sandeels","Scad")       # mackerel dropped (5 detections)
+prey <- c(Sprat = "Sprattus sprattus", Herring = "Clupea harengus", Sardine = "Sardina pilchardus",
+          Sandeels = "Ammodytidae", Scad = "Trachurus trachurus")
+d16 <- bind_cols(m16, as_tibble(sapply(prey, function(t) if (t %in% rownames(pa16)) pa16[t, ] else 0)))
+
+perm_adonis <- function(taxa, dat, rhs, pa = pa16) {
+  Y <- t(pa[taxa, dat$sample, drop = FALSE]); k <- rowSums(Y) > 0
+  adonis2(as.formula(paste("vegdist(Y[k,], 'jaccard', binary = TRUE) ~", rhs)),
+          data = dat[k, ], permutations = NPERM, by = "terms")
+}
+tidy_adonis <- function(a, label) as_tibble(as.data.frame(a), rownames = "term") %>% mutate(model = label, .before = 1)
+RHS1 <- "doy_c + doy_c2 + log_dist"
+
+# =============================================================================
+# FIGURE 1  Sampling map
+# =============================================================================
+# Fig. 1 is drawn by 04_fig1_sampling.R
+write_csv(meta %>% count(month, PCR_batch, name = "n_samples"), file.path(TAB, "Tab_samples_by_month_batch.csv"))
+
+# =============================================================================
+# RQ1  Seasonal change in the fish assemblage
+# =============================================================================
+# (a) PERMANOVA: all samples / batch A / taxa >= 5%
+rq1_perm <- bind_rows(
+  tidy_adonis(perm_adonis(common10, m16, RHS1), "all samples, taxa >=10%"),
+  tidy_adonis(perm_adonis(common10, filter(m16, batchA), RHS1), "batch A, taxa >=10%"),
+  tidy_adonis(perm_adonis(common05, m16, RHS1), "all samples, taxa >=5%"))
+write_csv(rq1_perm, file.path(TAB, "RQ1_PERMANOVA.csv"))
+
+# (b) dispersion by month
+Y10 <- t(pa16[common10, ]); keep <- rowSums(Y10) > 0
+bd <- betadisper(vegdist(Y10[keep, ], "jaccard", binary = TRUE), droplevels(m16$month[keep]))
+bd_test <- permutest(bd, permutations = NPERM)
+capture.output(bd_test, file = file.path(TAB, "RQ1_betadisper_month.txt"))
+write_csv(tibble(month = names(tapply(bd$distances, bd$group, mean)), n = as.integer(table(bd$group)),
+                 mean_distance_to_centroid = as.numeric(tapply(bd$distances, bd$group, mean)),
+                 median_taxa = as.numeric(tapply(rowSums(Y10[keep, ]), bd$group, median))),
+          file.path(TAB, "RQ1_dispersion_by_month.csv"))
+
+# (c) model-based test of day of year, whole sampling days permuted together
+#     (equivalent: mvabund::anova.manyglm(manyglm(Y ~ log_dist + doy_c + doy_c2, family = "binomial"),
+#                  bootID = <matrix permuting whole days>))
+mv_test <- function(taxa, dat, null_rhs, full_rhs, perm_vars, block = NULL, nperm = NPERM) {
+  Y <- t(pa16[taxa, dat$sample, drop = FALSE]); Y <- Y[, colSums(Y) > 0 & colSums(1 - Y) > 0, drop = FALSE]
+  lr_one <- function(d) sapply(colnames(Y), function(tx) {
+    d$y <- Y[, tx]
+    f0 <- suppressWarnings(glm(as.formula(paste("y ~", null_rhs)), binomial, d))
+    f1 <- suppressWarnings(glm(as.formula(paste("y ~", full_rhs)), binomial, d))
+    max(0, deviance(f0) - deviance(f1)) })
+  obs <- lr_one(dat)
+  permd <- replicate(nperm, {
+    d2 <- dat
+    if (is.null(block)) { i <- sample(nrow(d2)); d2[perm_vars] <- dat[i, perm_vars] }
+    else { bl <- unique(dat[[block]]); map <- setNames(sample(bl), bl)
+      d2[perm_vars] <- dat[match(map[as.character(dat[[block]])], dat[[block]]), perm_vars] }
+    lr_one(d2) })
+  list(total = tibble(LR_sum = sum(obs), p = (1 + sum(colSums(permd) >= sum(obs))) / (nperm + 1), nperm = nperm),
+       taxa = tibble(taxon = names(obs), LR = obs, p_raw = (1 + rowSums(permd >= obs)) / (nperm + 1)) %>%
+         mutate(p_BH = p.adjust(p_raw, "BH")) %>% arrange(desc(LR)))
+}
+mv_doy <- mv_test(common10, d16, "log_dist", "log_dist + doy_c + doy_c2", c("doy_c", "doy_c2"), block = "day")
+say("RQ1 model-based day-of-year test (whole days permuted, ", NPERM, " perms): LR = ",
+    round(mv_doy$total$LR_sum, 1), ", p = ", signif(mv_doy$total$p, 3))
+write_csv(mv_doy$total, file.path(TAB, "RQ1_modelbased_doy_total.csv"))
+write_csv(mv_doy$taxa,  file.path(TAB, "RQ1_modelbased_doy_per_taxon.csv"))
+
+# (d) seasonal indicator taxa (IndVal.g; equivalent indicspecies::multipatt(Y, season, func = "IndVal.g", duleg = TRUE))
+indval <- function(Y, g) {
+  G <- levels(g); mu <- sapply(G, function(k) colMeans(Y[g == k, , drop = FALSE]))
+  A <- mu / rowSums(mu); B <- sapply(G, function(k) colMeans(Y[g == k, , drop = FALSE] > 0))
+  iv <- sqrt(A * B); iv[is.nan(iv)] <- 0; list(iv = iv, A = A, B = B) }
+run_indval <- function(Y, g) {
+  o <- indval(Y, g); best <- apply(o$iv, 1, which.max); stat <- apply(o$iv, 1, max)
+  perm <- replicate(NPERM, apply(indval(Y, sample(g))$iv, 1, max))
+  tibble(taxon = rownames(o$iv), group = colnames(o$iv)[best], IndVal = stat,
+         specificity_A = o$A[cbind(seq_along(best), best)], fidelity_B = o$B[cbind(seq_along(best), best)],
+         p = (1 + rowSums(perm >= stat)) / (NPERM + 1)) %>% mutate(p_BH = p.adjust(p, "BH")) %>% arrange(group, p) }
+ind_season <- run_indval(t(pa16[common10, d16$sample]), d16$season)
+write_csv(ind_season, file.path(TAB, "RQ1_indicator_taxa_by_season.csv"))
+say("Season n: ", paste(levels(d16$season), table(d16$season), collapse = "; "),
+    " | indicators BH<0.05: ", sum(ind_season$p_BH < .05))
+f4 <- ind_season %>% filter(p_BH < .05) %>% mutate(taxon = reorder(taxon, IndVal)) %>%
+  ggplot(aes(IndVal, taxon, colour = group)) + geom_point(size = 2.5) +
+  facet_grid(group ~ ., scales = "free_y", space = "free_y") +
+  scale_colour_viridis_d(end = .85, drop = FALSE) +
+  labs(x = "Indicator value (IndVal.g)", y = NULL) +
+  theme(axis.text.y = element_text(face = "italic"), legend.position = "none", strip.text.y = element_text(angle = 0))
+ggsave(file.path(FIG, "Fig4_RQ1_seasonal_indicators.png"), f4, width = 9, height = 7, dpi = 600, bg = "transparent")
+
+# (e) prey occurrence over the season: binomial GAMs, BH across prey groups
+fit_prey_gam <- function(dat, y) {
+  if (sum(dat[[y]]) < 5 || sum(1 - dat[[y]]) < 5) return(NULL)
+  gam(as.formula(paste0(y, " ~ s(doy, k = 5) + s(log_dist, k = 4) + s(day, bs = 're')")),
+      family = binomial, data = dat, method = "REML") }
+rq1_prey <- map_dfr(names(prey), function(p) map_dfr(c("all", "batchA"), function(sub) {
+  dd <- if (sub == "all") d16 else filter(d16, batchA); f <- fit_prey_gam(dd, p)
+  if (is.null(f)) return(tibble(prey = p, subset = sub, n = nrow(dd), n_detected = sum(dd[[p]])))
+  s <- summary(f)$s.table
+  tibble(prey = p, subset = sub, n = nrow(dd), n_detected = sum(dd[[p]]),
+         edf_doy = s["s(doy)", "edf"], p_doy = s["s(doy)", "p-value"],
+         edf_dist = s["s(log_dist)", "edf"], p_dist = s["s(log_dist)", "p-value"], dev_expl = summary(f)$dev.expl)
+})) %>% group_by(subset) %>% mutate(p_doy_BH = p.adjust(p_doy, "BH"), p_dist_BH = p.adjust(p_dist, "BH")) %>% ungroup()
+write_csv(rq1_prey, file.path(TAB, "RQ1_prey_seasonality_GAM.csv"))
+pred_prey <- map_dfr(names(prey), function(p) map_dfr(c("all", "batchA"), function(sub) {
+  dd <- if (sub == "all") d16 else filter(d16, batchA); f <- fit_prey_gam(dd, p); if (is.null(f)) return(NULL)
+  nd <- tibble(doy = seq(min(dd$doy), max(dd$doy)), log_dist = median(dd$log_dist), day = dd$day[1])
+  pr <- lapply(predict(f, nd, se.fit = TRUE, exclude = "s(day)"), as.numeric)
+  tibble(prey = p, subset = sub, doy = nd$doy, fit = plogis(pr$fit),
+         lo = plogis(pr$fit - 1.96 * pr$se.fit), hi = plogis(pr$fit + 1.96 * pr$se.fit)) }))
+write_csv(pred_prey, file.path(TAB, "RQ1_prey_predictions.csv"))
+obs_prey <- d16 %>% select(sample, doy, all_of(names(prey))) %>% pivot_longer(-c(sample, doy), names_to = "prey")
+pp <- if (SHOW_BATCH) pred_prey else filter(pred_prey, subset == "all")
+prey_names <- c(Sprat = "Sprat", Herring = "Atlantic herring", Sardine = "Sardine", Sandeels = "Sandeels", Scad = "Horse mackerel")
+lab_p <- rq1_prey %>% filter(subset == "all") %>% mutate(lab = ifelse(is.na(p_doy_BH), "", sprintf("BH p = %.2f", p_doy_BH)))
+strip_lab <- setNames(paste0(prey_names[lab_p$prey], " (", lab_p$lab, ")"), lab_p$prey)
+prey_cols <- c(Sprat = "#440154", Herring = "#3E4A89", Sardine = "#26828E", Sandeels = "#35B779", Scad = "#8FD744")
+f2 <- ggplot(pp, aes(doy, fit, colour = prey, fill = prey)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi, group = subset), alpha = .2, colour = NA) +
+  geom_line(aes(linetype = subset), linewidth = 1.1) +
+  geom_jitter(data = obs_prey, aes(doy, value, colour = prey), inherit.aes = FALSE, height = .03, width = 0, size = 1.1, alpha = .45) +
+  scale_colour_manual(values = prey_cols, guide = "none") + scale_fill_manual(values = prey_cols, guide = "none") +
+  scale_linetype_manual(values = c(all = "solid", batchA = "dashed"), labels = c("All samples", "PCR batch A only"), name = NULL) +
+  facet_wrap(~ factor(prey, levels = prey_levels), labeller = as_labeller(strip_lab)) +
+  labs(x = "Day of year 2024", y = "Probability of detection (16S)") +
+  theme(legend.position = if (SHOW_BATCH) "bottom" else "none")
+ggsave(file.path(FIG, "Fig2_RQ1_prey_occurrence.png"), f2, width = 11, height = 7, dpi = 600, bg = "transparent")
+
+# (f) sprat eDNA index (Kelly et al. 2019): proportion of fish reads, then / taxon max
+prop <- sweep(t(r16), 1, colSums(r16), "/"); idx <- sweep(prop, 2, apply(prop, 2, max), "/")
+d16$sprat_index <- idx[d16$sample, "Sprattus sprattus"]; d16$sprat_prop <- prop[d16$sample, "Sprattus sprattus"]
+dsi <- mutate(d16, sprat_index = pmin(pmax(sprat_index, 1e-4), 1 - 1e-4))
+g_idx  <- gam(sprat_index ~ s(doy, k = 5) + s(log_dist, k = 4) + s(day, bs = "re"), family = betar(link = "logit"), data = dsi, method = "REML")
+g_idxA <- update(g_idx, data = filter(dsi, batchA))
+write_csv(bind_rows(as_tibble(summary(g_idx)$s.table, rownames = "term") %>% mutate(subset = "all"),
+                    as_tibble(summary(g_idxA)$s.table, rownames = "term") %>% mutate(subset = "batchA")),
+          file.path(TAB, "RQ1_sprat_eDNA_index_GAM.csv"))
+write_csv(d16 %>% group_by(month) %>% summarise(n = n(), detected = mean(Sprat), median_share = median(sprat_prop),
+                                                mean_share = mean(sprat_prop), .groups = "drop"),
+          file.path(TAB, "RQ1_sprat_share_by_month.csv"))
+nd <- tibble(doy = seq(min(d16$doy), max(d16$doy)), log_dist = median(d16$log_dist), day = d16$day[1])
+pr <- lapply(predict(g_idx, nd, se.fit = TRUE, exclude = "s(day)"), as.numeric)
+f3 <- ggplot(d16, aes(doy, sprat_index)) +
+  geom_ribbon(data = nd %>% mutate(lo = plogis(pr$fit - 1.96 * pr$se.fit), hi = plogis(pr$fit + 1.96 * pr$se.fit)),
+              aes(doy, ymin = lo, ymax = hi), inherit.aes = FALSE, fill = "#440154", alpha = .15) +
+  geom_point(aes(fill = month), shape = 21, colour = "grey20", stroke = .3, size = 2.6, alpha = .9) +
+  geom_line(data = nd %>% mutate(fit = plogis(pr$fit)), aes(doy, fit), colour = "#440154", linewidth = 1.3) +
+  scale_fill_viridis_d(name = "Month", drop = TRUE) +
+  labs(x = "Day of year 2024", y = "Sprat eDNA index (16S)\n= share of fish reads")
+ggsave(file.path(FIG, "Fig3_sprat_eDNA_index.png"), f3, width = 8, height = 5.5, dpi = 600, bg = "transparent")
+
+# (g) NMDS (supplement; visual only)
+nm <- metaMDS(Y10[keep, ], distance = "jaccard", binary = TRUE, k = 2, trymax = 100, trace = 0)
+sc <- as_tibble(scores(nm, "sites")) %>% bind_cols(m16[keep, ])
+ev <- envfit(nm ~ doy + log_dist, data = m16[keep, ], permutations = NPERM)
+capture.output(ev, file = file.path(TAB, "RQ1_NMDS_envfit.txt"))
+arrows <- as_tibble(scores(ev, "vectors") * ordiArrowMul(ev), rownames = "var") %>%
+  mutate(var = recode(var, doy = "Day of year", log_dist = "Distance to shore"))
+fs1 <- ggplot(sc, aes(NMDS1, NMDS2)) + geom_point(aes(colour = month), size = 2, alpha = .85) +
+  geom_segment(data = arrows, aes(0, 0, xend = NMDS1, yend = NMDS2), arrow = arrow(length = unit(.2, "cm"))) +
+  geom_label(data = arrows, aes(NMDS1, NMDS2, label = var), size = 5, label.size = 0, fill = "#FFFFFF", alpha = .85, hjust = 1, vjust = -.4) +
+  scale_x_continuous(expand = expansion(mult = .15)) +
+  scale_colour_viridis_d(drop = FALSE) + labs(colour = "Month")
+ggsave(file.path(FIG, "FigS1_NMDS.png"), fs1, width = 9, height = 6.5, dpi = 600, bg = "transparent")
+
+# (h) marker sensitivity of the community result
+both <- meta$sample[meta$retained_both]
+sets <- list(`16S (all)` = pa16, `16S (both-marker samples)` = pa16[, both],
+             `12S (all)` = (r12 > 0) * 1, `12S+16S combined (both-marker samples)` = pa_comb[, both])
+sens <- map_dfr(names(sets), function(n) {
+  P <- sets[[n]]; P <- P[rowMeans(P) >= .10, , drop = FALSE]; d <- meta[match(colnames(P), meta$sample), ]
+  a <- perm_adonis(rownames(P), d, RHS1, pa = P)
+  tibble(dataset = n, samples = ncol(P), taxa = nrow(P), term = rownames(a)[1:3], R2 = a$R2[1:3], p = a$`Pr(>F)`[1:3]) })
+write_csv(sens, file.path(TAB, "RQ1_sensitivity_by_marker_PERMANOVA.csv"))
+
+# =============================================================================
+# RQ2  12S vs 16S on samples retained by both markers
+# =============================================================================
+to_common <- function(r) { rn <- rownames(r); rn[rn %in% c("Sprattus sprattus", "Clupea harengus")] <- "Clupea/Sprattus"; rowsum(r, rn) }
+c12 <- to_common(r12[, both]) > 0; c16 <- to_common(r16[, both]) > 0
+tx <- union(rownames(c12), rownames(c16))
+in12 <- in16 <- matrix(0, length(tx), length(both), dimnames = list(tx, both))
+in12[rownames(c12), ] <- c12 * 1; in16[rownames(c16), ] <- c16 * 1
+k <- rowSums(in12 + in16) > 0; in12 <- in12[k, ]; in16 <- in16[k, ]
+famv <- fam$family[match(rownames(in12), fam$analysis_taxon)]; famv[rownames(in12) == "Clupea/Sprattus"] <- "Clupeidae"
+famv[is.na(famv)] <- "Unassigned family"
+rq2_taxa <- tibble(taxon = rownames(in12), family = famv,
+                   n_both = rowSums(in12 & in16), n_12S_only = rowSums(in12 & !in16), n_16S_only = rowSums(!in12 & in16)) %>%
+  mutate(n_any = n_both + n_12S_only + n_16S_only,
+         detected_by = case_when(n_12S_only + n_both > 0 & n_16S_only + n_both > 0 ~ "both markers",
+                                 n_16S_only + n_both == 0 ~ "12S only", TRUE ~ "16S only"),
+         favours = case_when(n_16S_only > n_12S_only ~ "16S", n_12S_only > n_16S_only ~ "12S", TRUE ~ "equal")) %>%
+  rowwise() %>% mutate(mcnemar_p = if (n_any >= 5 && n_12S_only + n_16S_only > 0) binom.test(n_12S_only, n_12S_only + n_16S_only)$p.value else NA_real_) %>%
+  ungroup() %>% mutate(mcnemar_p_BH = p.adjust(mcnemar_p, "BH")) %>% arrange(desc(n_any))
+write_csv(rq2_taxa, file.path(TAB, "RQ2_taxa_overlap_McNemar.csv"))
+fam12 <- rowsum(in12, famv) > 0; fam16 <- rowsum(in16, famv) > 0
+rq2_fam <- tibble(family = rownames(fam12), n_12S = rowSums(fam12), n_16S = rowSums(fam16), n_both = rowSums(fam12 & fam16)) %>%
+  mutate(detected_by = case_when(n_12S > 0 & n_16S > 0 ~ "both markers", n_12S > 0 ~ "12S only", TRUE ~ "16S only"))
+write_csv(rq2_fam, file.path(TAB, "RQ2_family_overlap.csv"))
+rich <- tibble(sample = both, taxa_12S = colSums(in12), taxa_16S = colSums(in16), shared = colSums(in12 & in16))
+wt <- wilcox.test(rich$taxa_12S, rich$taxa_16S, paired = TRUE, exact = FALSE)
+sig <- filter(rq2_taxa, mcnemar_p_BH < .05)
+rq2_sum <- tibble(stat = c("samples", "taxa total", "taxa both", "taxa 12S only", "taxa 16S only",
+                           "families both", "families 12S only", "families 16S only",
+                           "median taxa/sample 12S", "median taxa/sample 16S", "median shared/sample",
+                           "Wilcoxon V", "Wilcoxon p", "McNemar taxa tested", "McNemar BH<0.05",
+                           "  of which favour 16S", "  of which favour 12S",
+                           "Chao2 12S", "Chao2 16S", "Chao2 combined"),
+                  value = c(length(both), nrow(in12), sum(rq2_taxa$detected_by == "both markers"),
+                            sum(rq2_taxa$detected_by == "12S only"), sum(rq2_taxa$detected_by == "16S only"),
+                            sum(rq2_fam$detected_by == "both markers"), sum(rq2_fam$detected_by == "12S only"),
+                            sum(rq2_fam$detected_by == "16S only"),
+                            median(rich$taxa_12S), median(rich$taxa_16S), median(rich$shared),
+                            unname(wt$statistic), wt$p.value, sum(!is.na(rq2_taxa$mcnemar_p)), nrow(sig),
+                            sum(sig$favours == "16S"), sum(sig$favours == "12S"),
+                            specpool(t(in12))$chao, specpool(t(in16))$chao, specpool(t((in12 | in16) * 1))$chao))
+write_csv(rq2_sum, file.path(TAB, "RQ2_summary.csv")); write_csv(rich, file.path(TAB, "RQ2_per_sample_richness.csv"))
+FIG5_EXCLUDE <- c("Clupea/Sprattus")   # left out of the figure only (12S cannot separate sprat/herring)
+f5a <- rq2_taxa %>% filter(n_any >= 5, !taxon %in% FIG5_EXCLUDE) %>% slice_max(n_any, n = 35) %>%
+  mutate(lab = paste0(taxon, ifelse(!is.na(mcnemar_p_BH) & mcnemar_p_BH < .05, " *", ""))) %>%
+  pivot_longer(c(n_both, n_12S_only, n_16S_only), names_to = "cat", values_to = "n") %>%
+  mutate(cat = factor(cat, levels = c("n_12S_only", "n_both", "n_16S_only"), labels = c("12S only", "Both", "16S only")),
+         lab = reorder(lab, n, sum)) %>%
+  ggplot(aes(n, lab, fill = cat)) + geom_col() + scale_fill_manual(values = c("#0072B2", "grey50", "#E69F00")) +
+  labs(x = paste0("Water samples with detection (n = ", length(both), ")"), y = NULL, fill = NULL) +
+  theme(axis.text.y = element_text(face = "italic", size = 11), legend.position = "bottom")
+f5rows <- !rownames(in12) %in% FIG5_EXCLUDE
+acc <- bind_rows(purrr::map(list(`12S` = in12[f5rows, ], `16S` = in16[f5rows, ], Combined = (in12[f5rows, ] | in16[f5rows, ]) * 1), function(m) {
+  s <- specaccum(t(m), "random", permutations = 500); tibble(samples = s$sites, taxa = s$richness, sd = s$sd) }), .id = "marker")
+f5b <- ggplot(acc, aes(samples, taxa, colour = marker, fill = marker)) +
+  geom_ribbon(aes(ymin = pmax(taxa - 1.96 * sd, 0), ymax = taxa + 1.96 * sd), alpha = .15, colour = NA) + geom_line() +
+  scale_colour_manual(values = c(`12S` = "#0072B2", `16S` = "#E69F00", Combined = "black")) +
+  scale_fill_manual(values = c(`12S` = "#0072B2", `16S` = "#E69F00", Combined = "black")) +
+  labs(x = "Water samples", y = "Taxa detected", colour = NULL, fill = NULL) + theme(legend.position = "bottom")
+ggsave(file.path(FIG, "Fig5_RQ2_marker_comparison.png"), (f5a | f5b) + plot_annotation(tag_levels = "a", tag_suffix = ")") & theme(plot.tag = element_text(face = "bold")), width = 14, height = 9, dpi = 600, bg = "transparent")
+
+# =============================================================================
+# RQ3  Encounter group and feeding, after day of year and distance to shore
+# =============================================================================
+d3 <- d16 %>% filter(encounter_group != "Other") %>%
+  mutate(encounter_group = factor(encounter_group, levels = c("None recorded", "Common dolphin only", "Minke present", "Grey seal")))
+d3f <- d3 %>% filter(encounter_group %in% c("Common dolphin only", "Minke present"), feeding %in% c("Yes", "No")) %>%
+  mutate(feeding = factor(feeding, levels = c("No", "Yes")))
+write_csv(count(d3, encounter_group, feeding), file.path(TAB, "RQ3_group_by_feeding_counts.csv"))
+dist_tab <- d16 %>% group_by(encounter_group) %>%
+  summarise(n = n(), median_m = median(dist_shore_m), q25 = quantile(dist_shore_m, .25), q75 = quantile(dist_shore_m, .75), .groups = "drop")
+write_csv(dist_tab, file.path(TAB, "RQ3_distance_to_shore_by_group.csv"))
+fs2 <- ggplot(mutate(d16, encounter_group = factor(encounter_group, levels = c("None recorded", "Common dolphin only", "Minke present", "Grey seal", "Other"))), aes(encounter_group, dist_shore_m)) + geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = .15, alpha = .5, size = 1.8) + scale_y_log10(labels = scales::label_comma()) +
+  labs(x = NULL, y = "Distance to shore (m, log scale)")
+ggsave(file.path(FIG, "FigS2_distance_by_encounter_group.png"), fs2, width = 9, height = 5.5, dpi = 600, bg = "transparent")
+
+rq3_perm <- bind_rows(
+  tidy_adonis(perm_adonis(common10, d3, paste(RHS1, "+ encounter_group")), "group: all"),
+  tidy_adonis(perm_adonis(common10, filter(d3, batchA), paste(RHS1, "+ encounter_group")), "group: batch A"),
+  tidy_adonis(perm_adonis(common05, d3, paste(RHS1, "+ encounter_group")), "group: taxa >=5%"),
+  tidy_adonis(perm_adonis(common10, d3f, paste(RHS1, "+ feeding")), "feeding: all"),
+  tidy_adonis(perm_adonis(common10, filter(d3f, batchA), paste(RHS1, "+ feeding")), "feeding: batch A"))
+write_csv(rq3_perm, file.path(TAB, "RQ3_PERMANOVA.csv"))
+grp <- levels(d3$encounter_group)
+rq3_pw <- map_dfr(combn(grp, 2, simplify = FALSE), function(g) {
+  dd <- filter(d3, encounter_group %in% g) %>% droplevels()
+  a <- perm_adonis(common10, dd, paste(RHS1, "+ encounter_group"))
+  tibble(group1 = g[1], group2 = g[2], n = nrow(dd), R2 = a["encounter_group", "R2"], F = a["encounter_group", "F"],
+         p = a["encounter_group", "Pr(>F)"]) }) %>% mutate(p_BH = p.adjust(p, "BH"))
+write_csv(rq3_pw, file.path(TAB, "RQ3_PERMANOVA_pairwise.csv"))
+
+ind_grp <- run_indval(t(pa16[common10, d3$sample]), d3$encounter_group)
+write_csv(ind_grp, file.path(TAB, "RQ3_indicator_taxa_by_encounter_group.csv"))
+
+# sightings vs 12S marine-mammal eDNA (all 103 samples, >= 10 reads)
+val_sp <- c(Cd = "Delphinus delphis", Mw = "Balaenoptera acutorostrata", Gs = "Halichoerus grypus")
+val <- map_dfr(names(val_sp), function(cd) {
+  reads <- if (val_sp[cd] %in% rownames(mam)) mam[val_sp[cd], meta$sample] else rep(0, nrow(meta))
+  tibble(sample = meta$sample, species = val_sp[cd], sighted = meta[[paste0("sighted_", cd)]],
+         reads = reads, detected = reads >= 10, retained_12S = meta$retained_12S, notes = meta$notes) })
+write_csv(val %>% group_by(species, sighted) %>% summarise(n = n(), detected = sum(detected), .groups = "drop") %>%
+            mutate(prop_detected = detected / n), file.path(TAB, "RQ3_sightings_vs_eDNA.csv"))
+write_csv(val %>% filter(reads > 0 | grepl("luke", notes, ignore.case = TRUE)), file.path(TAB, "RQ3_mammal_eDNA_detections_detail.csv"))
+f7 <- val %>% mutate(sighted = ifelse(sighted, "Sighted", "Not sighted"),
+         species = factor(species, levels = val_sp, labels = c("Common dolphin", "Minke whale", "Grey seal"))) %>%
+  ggplot(aes(sighted, reads + 1, colour = species, alpha = sighted)) + geom_jitter(width = .18, height = 0.04, size = 2.4) +
+  geom_hline(yintercept = 11, linetype = 2, colour = "grey40") + scale_y_log10(labels = scales::label_comma()) + facet_wrap(~ species) +
+  scale_colour_manual(values = c(`Common dolphin` = "#21908C", `Minke whale` = "#3B528B", `Grey seal` = "#5DC863"), guide = "none") +
+  scale_alpha_manual(values = c(`Not sighted` = .45, Sighted = .95), guide = "none") +
+  labs(x = NULL, y = "12S reads + 1 (log scale)")
+ggsave(file.path(FIG, "Fig6_RQ3_sightings_vs_eDNA.png"), f7, width = 11, height = 5, dpi = 600, bg = "transparent")
+
+
+# =============================================================================
+# Table S: robustness checks (batch A only, taxa >= 5%, other marker datasets)
+# =============================================================================
+pick <- function(tab, models, terms) tab %>% filter(model %in% models, term %in% terms) %>%
+  transmute(check = model, term, R2, p = `Pr(>F)`)
+robust <- bind_rows(
+  pick(rq1_perm, c("batch A, taxa >=10%", "all samples, taxa >=5%"), c("doy_c", "doy_c2", "log_dist")) %>% mutate(analysis = "RQ1 PERMANOVA", .before = 1),
+  sens %>% filter(dataset != "16S (all)") %>% transmute(analysis = "RQ1 PERMANOVA", check = dataset, term, R2, p),
+  tibble(analysis = "RQ1 sprat eDNA index GAM", check = "batch A", term = "s(doy)", R2 = NA_real_,
+         p = summary(g_idxA)$s.table["s(doy)", "p-value"]),
+  rq1_prey %>% filter(subset == "batchA", !is.na(p_doy)) %>%
+    transmute(analysis = paste("RQ1 prey GAM:", prey), check = "batch A", term = "s(doy)", R2 = NA_real_, p = p_doy_BH),
+  pick(rq3_perm, c("group: batch A", "group: taxa >=5%"), "encounter_group") %>% mutate(analysis = "RQ3 PERMANOVA", .before = 1),
+  pick(rq3_perm, "feeding: batch A", "feeding") %>% mutate(analysis = "RQ3 PERMANOVA", .before = 1))
+write_csv(robust, file.path(TAB, "TableS_robustness_checks.csv"))
+
+fs3 <- ggplot(meta, aes(date, fish_reads_16S, colour = PCR_batch)) + geom_point(size = 2) +
+  scale_y_log10(labels = scales::label_comma()) + scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_colour_viridis_d(end = .7) +
+  geom_vline(xintercept = as.Date("2024-09-04"), linetype = 3) + labs(x = NULL, y = "16S fish reads (log)", colour = "PCR batch") +
+  theme(legend.position = "bottom")
+ggsave(file.path(FIG, "FigS3_batch_reads_over_time.png"), fs3, width = 9, height = 5.5, dpi = 600, bg = "transparent")
+
+writeLines(c(log_lines, "", capture.output(sessionInfo())), file.path(OUT, "03_run_log.txt"))
+say("Done.")
+})
+```
+
+## 3. Robustness checks
+
+Whole-day and within-day permutations, one-sample-per-day draws, subsets, grid cells, threshold variants, depth-matched marker comparison. Writes Supporting Figures 4 and 5.
+
+```{r s03}
+local({
+# =============================================================================
+# 06_sensitivity.R  -  robustness checks
+#   A. permutation structure: free vs whole-day vs within-day; term order
+#   B. dispersion (betadisper) for season, encounter group, feeding
+#   C. season vs sampling location: distance by season, no seals, + encounter
+#      group, no Oct-Nov, common area, one sample per day
+#   D. sprat dominance: richness vs depth / sprat share; alternative ASV
+#      filters (from raw ASV tables); sprat removed
+#   E. marker comparison at matched sequencing depth; genus-harmonised units
+#   F. single-species encounters; feeding with predator identity
+# Outputs: output/sensitivity/*.csv, figures FigS4-S6
+# =============================================================================
+suppressPackageStartupMessages({
+  library(readr); library(readxl); library(dplyr); library(tidyr); library(tibble); library(purrr)
+  library(vegan); library(ggplot2); library(patchwork)
+})
+set.seed(20241221)
+OUT <- "output"; SEN <- file.path(OUT, "sensitivity"); FIG <- file.path(OUT, "figures")
+dir.create(SEN, showWarnings = FALSE)
+NPERM <- 999
+theme_set(theme_classic(base_size = 15) + theme(plot.background = element_rect(fill = "transparent", colour = NA),
+  panel.background = element_rect(fill = "transparent", colour = NA), legend.background = element_rect(fill = "transparent", colour = NA),
+  strip.background = element_blank(), strip.text = element_text(face = "bold"), plot.tag = element_text(face = "bold")))
+month_levels <- c("April","May","June","July","August","September","October","November")
+
+# ---- data (as in 03_analyses.R) ----------------------------------------------
+dist <- read_csv("input/distance_to_shore.csv", show_col_types = FALSE) %>% select(sample, dist_shore_m)
+meta <- read_csv(file.path(OUT, "samples.csv"), show_col_types = FALSE) %>%
+  left_join(dist, by = "sample") %>%
+  mutate(day = factor(date), month = factor(month, levels = month_levels),
+         batchA = grepl("^A", PCR_batch), doy_c = doy - mean(doy), doy_c2 = doy_c^2,
+         log_dist = log10(pmax(dist_shore_m, 10)),
+         season = factor(case_when(month %in% c("April","May") ~ "Spring",
+                                   month %in% c("June","July","August") ~ "Summer", TRUE ~ "Autumn"),
+                         levels = c("Spring","Summer","Autumn")))
+read_mat <- function(f) read_csv(file.path(OUT, f), show_col_types = FALSE) %>% column_to_rownames("taxon") %>% as.matrix()
+r16 <- read_mat("reads_16S.csv"); r12 <- read_mat("reads_12S.csv")
+pa16 <- (r16 > 0) * 1
+m16 <- meta[match(colnames(pa16), meta$sample), ]
+occ <- rowMeans(pa16); common10 <- names(occ)[occ >= .10]
+
+# ---- PERMANOVA engine with custom permutation schemes -------------------------
+# pseudo-F for a block of terms given covariates; Jaccard on presence/absence
+gower <- function(D) { A <- -0.5 * as.matrix(D)^2; n <- nrow(A); J <- diag(n) - 1/n; J %*% A %*% J }
+ss_hat <- function(G, X) { q <- qr(X); Q <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]; sum((t(Q) %*% G) * t(Q)) }
+perm_free   <- function(d, vars) { i <- sample(nrow(d)); d[vars] <- d[i, vars]; d }
+perm_day    <- function(d, vars) {             # whole sampling days swapped (variables constant within a day)
+  bl <- levels(droplevels(d$day)); mp <- setNames(sample(bl), bl)
+  src <- match(mp[as.character(d$day)], as.character(d$day)); d[vars] <- d[src, vars]; d }
+perm_within <- function(d, vars) {             # shuffled among samples of the same day
+  i <- seq_len(nrow(d)); for (g in split(i, droplevels(d$day))) if (length(g) > 1) i[g] <- g[sample.int(length(g))]
+  d[vars] <- d[i, vars]; d }
+pf_test <- function(Y, d, cov, test, scheme = perm_free, vars = NULL, nperm = NPERM) {
+  k <- rowSums(Y) > 0; Y <- Y[k, , drop = FALSE]; d <- d[k, , drop = FALSE] %>% droplevels()
+  G <- gower(vegdist(Y, "jaccard", binary = TRUE)); sst <- sum(diag(G)); n <- nrow(Y)
+  Xr <- model.matrix(as.formula(paste("~", cov)), d)
+  ssr <- ss_hat(G, Xr)
+  fstat <- function(dd) { Xf <- model.matrix(as.formula(paste("~", cov, "+", test)), dd)
+    ssf <- ss_hat(G, Xf); dft <- qr(Xf)$rank - qr(Xr)$rank
+    c(F = ((ssf - ssr) / dft) / ((sst - ssf) / (n - qr(Xf)$rank)), R2 = (ssf - ssr) / sst, df = dft) }
+  obs <- fstat(d)
+  if (is.null(vars)) vars <- all.vars(as.formula(paste("~", test)))
+  pf <- replicate(nperm, fstat(scheme(d, vars))["F"])
+  tibble(n = n, days = nlevels(d$day), df = obs[["df"]], R2 = obs[["R2"]], F = obs[["F"]],
+         p = (1 + sum(pf >= obs[["F"]])) / (nperm + 1)) }
+Yof <- function(d, taxa = common10, P = pa16) t(P[taxa, d$sample, drop = FALSE])
+COV0 <- "1"; DOY <- "doy_c + doy_c2"
+
+res <- list(); addr <- function(section, check, data, scheme, out, term) {
+  res[[length(res) + 1]] <<- bind_cols(tibble(section = section, check = check, data = data, permutation = scheme, term = term), out) }
+
+# =============================================================================
+# A + C. Seasonal effect (joint linear + quadratic day of year, after distance)
+# =============================================================================
+seas <- function(d, label, data, Y = Yof(d), schemes = c("whole-day")) {
+  for (s in schemes) {
+    sch <- switch(s, `free` = perm_free, `whole-day` = perm_day)
+    addr("Season", label, data, s, pf_test(Y, d, "log_dist", DOY, sch, c("doy_c", "doy_c2")), "day of year (lin + quad) | distance")
+  } }
+seas(m16, "Primary model", "16S, all retained samples", schemes = c("free", "whole-day"))
+# original sequential order (doy first) for reference
+addr("Season", "Original term order (day of year entered first)", "16S, all retained samples", "free",
+     pf_test(Yof(m16), m16, COV0, DOY, perm_free), "day of year (lin + quad), no covariate")
+addr("Distance", "Distance after day of year", "16S, all retained samples", "free",
+     pf_test(Yof(m16), m16, DOY, "log_dist", perm_free), "log10 distance | day of year")
+seas(filter(m16, encounter_group != "Grey seal"), "Grey seal samples excluded", "16S")
+mg <- filter(m16, encounter_group != "Other")
+seas(mg, "Same subset without encounter group (reference)", "16S, samples in the 4 encounter groups")
+addr("Season", "Encounter group added as covariate", "16S, samples in the 4 encounter groups", "whole-day",
+     pf_test(Yof(mg), mg, "log_dist + encounter_group", DOY, perm_day, c("doy_c", "doy_c2")), "day of year | distance + group")
+seas(filter(m16, !month %in% c("October", "November")), "October-November excluded", "16S")
+seas(filter(m16, batchA), "PCR batch A only (20 Apr - 3 Sep)", "16S")
+occ5 <- names(occ)[occ >= .05]; seas(m16, "Taxa in >=5% of samples", "16S", Y = Yof(m16, occ5))
+seas(m16, "Sprat removed from the community matrix", "16S", Y = Yof(m16, setdiff(common10, "Sprattus sprattus")))
+
+# common sampling area: ~1.5 km grid cells visited in all three seasons
+m16 <- m16 %>% mutate(lat = as.numeric(lat), lon = -abs(as.numeric(lon)),cell = paste(floor(lat / 0.0135), floor(lon / 0.0215)))      # ~1.5 km x 1.5 km at 51.5 N
+shared_cells <- m16 %>% distinct(cell, season) %>% count(cell) %>% filter(n == 3) %>% pull(cell)
+mc <- filter(m16, cell %in% shared_cells)
+seas(mc, paste0("Common area only (", length(shared_cells), " ~1.5-km grid cells sampled in all seasons)"), "16S")
+m16 <- m16 %>% mutate(cell3 = paste(floor(lat / 0.027), floor(lon / 0.043)))   # ~3 km cells
+shared3 <- m16 %>% distinct(cell3, season) %>% count(cell3) %>% filter(n == 3) %>% pull(cell3)
+mc3 <- filter(m16, cell3 %in% shared3)
+seas(mc3, paste0("Common area only (", length(shared3), " ~3-km grid cells sampled in all seasons)"), "16S")
+
+# one sample per sampling day, 200 random draws
+one_per_day <- function(d, cov, test, vars, scheme, reps = 200, np = 199) {
+  map_dfr(seq_len(reps), function(i) { dd <- d %>% group_by(day) %>% slice_sample(n = 1) %>% ungroup()
+    pf_test(Yof(dd), dd, cov, test, scheme, vars, nperm = np) }) }
+opd <- one_per_day(m16, "log_dist", DOY, c("doy_c", "doy_c2"), perm_free)
+addr("Season", "One sample per sampling day (200 draws)", "16S", "free (199 per draw)",
+     tibble(n = median(opd$n), days = median(opd$days), df = 2, R2 = median(opd$R2), F = median(opd$F), p = median(opd$p),
+            prop_p_lt_05 = mean(opd$p < .05), R2_q05 = quantile(opd$R2, .05), R2_q95 = quantile(opd$R2, .95)),
+     "day of year (lin + quad) | distance")
+
+# ---- distance to shore by season (C.A) ----------------------------------------
+season_dist <- m16 %>% group_by(season) %>% summarise(samples = n(), sampling_days = n_distinct(day),
+  median_m = median(dist_shore_m), q25 = quantile(dist_shore_m, .25), q75 = quantile(dist_shore_m, .75),
+  min_m = min(dist_shore_m), max_m = max(dist_shore_m), .groups = "drop")
+month_dist <- m16 %>% group_by(month) %>% summarise(samples = n(), sampling_days = n_distinct(day),
+  median_m = median(dist_shore_m), q25 = quantile(dist_shore_m, .25), q75 = quantile(dist_shore_m, .75),
+  min_m = min(dist_shore_m), max_m = max(dist_shore_m), .groups = "drop")
+kw_season <- kruskal.test(dist_shore_m ~ season, m16)
+write_csv(season_dist, file.path(SEN, "S7a_distance_by_season.csv")); write_csv(month_dist, file.path(SEN, "S7a_distance_by_month.csv"))
+fd <- ggplot(m16, aes(month, dist_shore_m, fill = season)) + geom_boxplot(outlier.shape = NA, alpha = .6) +
+  geom_jitter(width = .15, size = 1.6, alpha = .6) + scale_y_log10(labels = scales::label_comma()) +
+  scale_fill_viridis_d(end = .85) + labs(x = NULL, y = "Distance to shore (m, log scale)", fill = "Season") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+ggsave(file.path(FIG, "FigS4_distance_by_month.png"), fd, width = 10, height = 5.5, dpi = 600, bg = "transparent")
+
+# ---- dispersion (B) -------------------------------------------------------------
+bdt <- function(d, g, label) { Y <- Yof(d); k <- rowSums(Y) > 0
+  bd <- betadisper(vegdist(Y[k, ], "jaccard", binary = TRUE), droplevels(factor(d[[g]][k])))
+  pt <- permutest(bd, permutations = NPERM)
+  tibble(grouping = label, groups = paste(sprintf("%s %.2f", names(tapply(bd$distances, bd$group, mean)),
+                                                 tapply(bd$distances, bd$group, mean)), collapse = "; "),
+         F = pt$tab$F[1], p = pt$tab$`Pr(>F)`[1]) }
+d3 <- m16 %>% filter(encounter_group != "Other")
+d3f <- d3 %>% filter(encounter_group %in% c("Common dolphin only", "Minke present"), feeding %in% c("Yes", "No"))
+disp <- bind_rows(bdt(m16, "month", "Month"), bdt(m16, "season", "Season"),
+                  bdt(d3, "encounter_group", "Encounter group"), bdt(d3f, "feeding", "Feeding (minke/dolphin encounters)"))
+write_csv(disp, file.path(SEN, "S7_dispersion.csv"))
+
+# ---- seasonal indicators: season labels permuted by whole day ----------------
+indval <- function(Y, g) { G <- levels(g); mu <- sapply(G, function(k) colMeans(Y[g == k, , drop = FALSE]))
+  A <- mu / rowSums(mu); B <- sapply(G, function(k) colMeans(Y[g == k, , drop = FALSE] > 0))
+  iv <- sqrt(A * B); iv[is.nan(iv)] <- 0; iv }
+run_iv <- function(Y, d, g, scheme) { g0 <- droplevels(factor(d[[g]])); o <- indval(Y, g0)
+  stat <- apply(o, 1, max); best <- colnames(o)[apply(o, 1, which.max)]
+  perm <- replicate(NPERM, { dd <- scheme(d, g); apply(indval(Y, factor(dd[[g]], levels = levels(g0))), 1, max) })
+  tibble(taxon = rownames(o), group = best, IndVal = stat, p = (1 + rowSums(perm >= stat)) / (NPERM + 1)) %>%
+    mutate(p_BH = p.adjust(p, "BH")) }
+iv_season_day <- run_iv(Yof(m16), m16, "season", perm_day)
+orig_iv <- read_csv(file.path(OUT, "tables/RQ1_indicator_taxa_by_season.csv"), show_col_types = FALSE)
+iv_season <- orig_iv %>% select(taxon, group, IndVal, p_free_BH = p_BH) %>%
+  left_join(iv_season_day %>% select(taxon, p_wholeday = p, p_wholeday_BH = p_BH), by = "taxon") %>% arrange(p_wholeday_BH)
+write_csv(iv_season, file.path(SEN, "S7_indicators_season_wholeday.csv"))
+
+# =============================================================================
+# F. Encounter groups (after day of year and distance)
+# =============================================================================
+COV3 <- "doy_c + doy_c2 + log_dist"
+enc <- function(d, label, data, schemes = c("free", "within-day")) for (s in schemes) {
+  sch <- switch(s, `free` = perm_free, `within-day` = perm_within)
+  addr("Encounter group", label, data, s, pf_test(Yof(d), d, COV3, "encounter_group", sch), "encounter group | day of year + distance") }
+enc(d3, "Primary model (4 groups)", "16S")
+dsingle <- m16 %>% mutate(single = case_when(megafauna == "Mw" ~ "Minke only", megafauna == "Cd" ~ "Common dolphin only",
+                                            megafauna == "Gs" ~ "Grey seal only", is.na(megafauna) | megafauna == "" ~ "None recorded")) %>%
+  filter(!is.na(single)) %>% mutate(encounter_group = factor(single))
+enc(dsingle, "Single-species encounters only (mixed excluded)", "16S")
+enc(filter(d3, batchA), "PCR batch A only", "16S", "within-day")
+opd3 <- one_per_day(d3, COV3, "encounter_group", "encounter_group", perm_free)
+addr("Encounter group", "One sample per sampling day (200 draws)", "16S", "free (199 per draw)",
+     tibble(n = median(opd3$n), days = median(opd3$days), df = median(opd3$df), R2 = median(opd3$R2), F = median(opd3$F),
+            p = median(opd3$p), prop_p_lt_05 = mean(opd3$p < .05), R2_q05 = quantile(opd3$R2, .05), R2_q95 = quantile(opd3$R2, .95)),
+     "encounter group | day of year + distance")
+addr("Encounter group", "Grey seal samples excluded (3 groups)", "16S", "within-day",
+     pf_test(Yof(filter(d3, encounter_group != "Grey seal")), filter(d3, encounter_group != "Grey seal"), COV3, "encounter_group", perm_within),
+     "encounter group | day of year + distance")
+
+pairwise <- function(d, label, scheme_name, scheme) {
+  gl <- levels(droplevels(factor(d$encounter_group)))
+  map_dfr(combn(gl, 2, simplify = FALSE), function(g) { dd <- filter(d, encounter_group %in% g)
+    pf_test(Yof(dd), dd, COV3, "encounter_group", scheme) %>% mutate(group1 = g[1], group2 = g[2], .before = 1) }) %>%
+    mutate(p_BH = p.adjust(p, "BH"), set = label, permutation = scheme_name, .before = 1) }
+pw <- bind_rows(pairwise(d3, "4 groups (primary)", "within-day", perm_within),
+                pairwise(dsingle, "single-species encounters", "within-day", perm_within),
+                pairwise(dsingle, "single-species encounters", "free", perm_free))
+write_csv(pw, file.path(SEN, "S7_pairwise_encounter.csv"))
+
+# indicators for encounter groups with within-day permutation
+iv_grp <- run_iv(Yof(d3), d3, "encounter_group", perm_within) %>% filter(p_BH < .05 | p < .05) %>% arrange(group, p_BH)
+write_csv(iv_grp, file.path(SEN, "S7_indicators_encounter_withinday.csv"))
+
+# feeding: predator identity in the model, within-day permutation
+d3f <- d3f %>% mutate(feeding = factor(feeding))
+addr("Feeding", "Original (no predator term)", "16S, minke/dolphin encounters", "free",
+     pf_test(Yof(d3f), d3f, COV3, "feeding", perm_free), "feeding | day of year + distance")
+addr("Feeding", "Predator identity added", "16S, minke/dolphin encounters", "free",
+     pf_test(Yof(d3f), d3f, paste(COV3, "+ encounter_group"), "feeding", perm_free), "feeding | day + distance + group")
+addr("Feeding", "Predator identity added", "16S, minke/dolphin encounters", "within-day",
+     pf_test(Yof(d3f), d3f, paste(COV3, "+ encounter_group"), "feeding", perm_within), "feeding | day + distance + group")
+feed_counts <- d3f %>% count(encounter_group, feeding)
+feed_days <- d3f %>% group_by(day) %>% summarise(mixed = n_distinct(feeding) > 1) %>% summarise(days = n(), days_with_both = sum(mixed))
+
+# =============================================================================
+# D. Sprat dominance and alternative ASV filters (from raw ASV tables)
+# =============================================================================
+rich16 <- colSums(pa16); fish16 <- colSums(r16); sprat_share <- r16["Sprattus sprattus", ] / fish16
+dd <- m16 %>% mutate(richness = rich16[sample], fish_reads = fish16[sample], sprat_share = sprat_share[sample],
+                     nonsprat_reads = fish_reads - r16["Sprattus sprattus", sample], summer = season == "Summer")
+ct <- function(x, y) { z <- cor.test(x, y, method = "spearman", exact = FALSE); c(rho = unname(z$estimate), p = z$p.value) }
+diag_tab <- bind_rows(
+  tibble(relationship = "Richness vs total fish reads", rho = ct(dd$richness, dd$fish_reads)[["rho"]], p = ct(dd$richness, dd$fish_reads)[["p"]]),
+  tibble(relationship = "Richness vs sprat share of fish reads", rho = ct(dd$richness, dd$sprat_share)[["rho"]], p = ct(dd$richness, dd$sprat_share)[["p"]]),
+  tibble(relationship = "Richness vs non-sprat fish reads", rho = ct(dd$richness, dd$nonsprat_reads)[["rho"]], p = ct(dd$richness, dd$nonsprat_reads)[["p"]]))
+gm <- glm(cbind(richness, nrow(pa16) - richness) ~ log10(fish_reads) + sprat_share + season, binomial, dd)
+glm_tab <- as_tibble(summary(gm)$coefficients, rownames = "term")
+month_reads <- dd %>% group_by(month) %>% summarise(n = n(), median_richness = median(richness),
+  median_fish_reads = median(fish_reads), median_nonsprat_reads = median(nonsprat_reads), median_sprat_share = median(sprat_share), .groups = "drop")
+write_csv(diag_tab, file.path(SEN, "S7_sprat_diagnostics_correlations.csv")); write_csv(glm_tab, file.path(SEN, "S7_sprat_diagnostics_glm.csv"))
+write_csv(month_reads, file.path(SEN, "S7_reads_by_month.csv"))
+p1 <- ggplot(dd, aes(fish_reads, richness)) + geom_point(aes(colour = season), size = 2) + scale_x_log10(labels = scales::label_comma()) +
+  scale_colour_viridis_d(end = .85) + labs(x = "16S fish reads (log)", y = "Fish taxa detected", colour = "Season")
+p2 <- ggplot(dd, aes(sprat_share, richness)) + geom_point(aes(colour = season), size = 2) + scale_colour_viridis_d(end = .85) +
+  labs(x = "Sprat share of fish reads", y = "Fish taxa detected", colour = "Season")
+p3 <- ggplot(dd, aes(month, fish_reads)) + geom_boxplot(outlier.shape = NA) + geom_jitter(width = .15, alpha = .5) +
+  scale_y_log10(labels = scales::label_comma()) + labs(x = NULL, y = "16S fish reads (log)") + theme(axis.text.x = element_text(angle = 30, hjust = 1))
+p4 <- ggplot(dd, aes(month, nonsprat_reads + 1)) + geom_boxplot(outlier.shape = NA) + geom_jitter(width = .15, alpha = .5) +
+  scale_y_log10(labels = scales::label_comma()) + labs(x = NULL, y = "Non-sprat fish reads + 1 (log)") + theme(axis.text.x = element_text(angle = 30, hjust = 1))
+ggsave(file.path(FIG, "FigS5_sprat_dominance_diagnostics.png"),
+       (p1 + p2) / (p3 + p4) + plot_layout(guides = "collect") + plot_annotation(tag_levels = "a", tag_suffix = ")"),
+       width = 13, height = 10, dpi = 600, bg = "transparent")
+
+# ---- rebuild 16S tables from raw ASVs with alternative relative thresholds ------
+read_biom_tsv <- function(f) { x <- read_tsv(f, skip = 1, show_col_types = FALSE); names(x)[1] <- "ASV"; tc <- names(x)[ncol(x)]
+  x %>% select(-all_of(tc)) %>% mutate(across(-ASV, as.numeric)) %>% column_to_rownames("ASV") %>% as.matrix() }
+BL <- list(`12S` = c("BPCRP1-12S", "BPCRP2-12S"), `16S` = c("BPCRP3-16S", "BPCRP4-16S"))
+raw_fish <- function(marker, f, mapf) {          # blank-subtracted fish ASV counts, before per-sample thresholds
+  M <- read_biom_tsv(file.path("input", f)); mp <- read_csv(file.path("input", mapf), show_col_types = FALSE) %>%
+    filter(ASV %in% rownames(M), analysis_taxon != "DROP")
+  x <- pmax(M[mp$ASV, paste0(meta$sample, "-", marker)] - apply(M[mp$ASV, BL[[marker]], drop = FALSE], 1, max), 0)
+  colnames(x) <- meta$sample; list(x = x, taxon = mp$analysis_taxon) }
+f16 <- raw_fish("16S", "16S_table_before_filtering.csv", "taxon_map_16S.csv")
+f12 <- raw_fish("12S", "12S_table_blast_results.csv", "taxon_map_12S.csv")
+apply_filter <- function(x, taxon, min_reads = 10, min_prop = 0.001) {
+  thr <- pmax(min_reads, min_prop * colSums(x)); x[sweep(x, 2, thr, "<")] <- 0; rowsum(x, taxon) }
+filt_sets <- c(`Original (>=10 reads, >=0.1%)` = 0.001, `No relative threshold (>=10 reads)` = 0,
+               `>=10 reads, >=0.05%` = 0.0005, `>=10 reads, >=0.2%` = 0.002)
+filt_res <- map_dfr(names(filt_sets), function(nm) {
+  a <- apply_filter(f16$x, f16$taxon, 10, filt_sets[[nm]]); keep <- colSums(a) >= 500
+  P <- (a[, keep] > 0) * 1; P <- P[rowSums(P) > 0, ]; d <- meta[match(colnames(P), meta$sample), ] %>%
+    mutate(season = factor(case_when(month %in% c("April","May") ~ "Spring", month %in% c("June","July","August") ~ "Summer", TRUE ~ "Autumn"),
+                           levels = c("Spring","Summer","Autumn")))
+  cm <- rownames(P)[rowMeans(P) >= .10]
+  s <- pf_test(t(P[cm, d$sample]), d, "log_dist", DOY, perm_day, c("doy_c", "doy_c2"))
+  # common samples (those retained under the original filter)
+  dco <- filter(d, sample %in% m16$sample); sc <- pf_test(t(P[cm, dco$sample]), dco, "log_dist", DOY, perm_day, c("doy_c", "doy_c2"))
+  iv <- { o <- indval(t(P[cm, d$sample]), d$season); stat <- apply(o, 1, max)
+    perm <- replicate(NPERM, apply(indval(t(P[cm, d$sample]), sample(d$season)), 1, max))
+    tibble(taxon = rownames(o), p = (1 + rowSums(perm >= stat)) / (NPERM + 1)) %>% mutate(p_BH = p.adjust(p, "BH")) %>% filter(p_BH < .05) }
+  orig_sig <- orig_iv$taxon[orig_iv$p_BH < .05]
+  rich <- colSums(P)
+  tibble(filter = nm, samples_retained = ncol(P), taxa = nrow(P), common_taxa = length(cm),
+         season_R2 = s$R2, season_p_wholeday = s$p, season_R2_common_samples = sc$R2, season_p_common_samples = sc$p,
+         n_indicators_BH = nrow(iv), indicators_shared_with_original = length(intersect(iv$taxon, orig_sig)),
+         median_richness_spring = median(rich[d$season == "Spring"]), median_richness_summer = median(rich[d$season == "Summer"]),
+         median_richness_autumn = median(rich[d$season == "Autumn"])) })
+write_csv(filt_res, file.path(SEN, "S7_filter_threshold_sensitivity.csv"))
+
+# =============================================================================
+# E. Marker comparison: genus-harmonised units and matched sequencing depth
+# =============================================================================
+fam_tab <- read_csv(file.path(OUT, "taxon_family.csv"), show_col_types = FALSE)
+to_unit <- function(tx) { u <- ifelse(grepl(" ", tx), sub(" .*", "", tx), tx)       # species -> genus
+  u[tx %in% c("Sprattus sprattus", "Clupea harengus", "Clupea/Sprattus")] <- "Clupea/Sprattus"; u }
+# per-sample richness without nested double counting: a higher-rank unit is counted only if no
+# lower-rank unit of the same family is present in that sample
+famof <- function(u) { f <- fam_tab$family[match(u, fam_tab$analysis_taxon)]
+  g <- fam_tab$family[match(u, sub(" .*", "", fam_tab$analysis_taxon))]; ifelse(is.na(f), g, f) }
+unit_rich <- function(P) { # P: taxa x samples presence, rows analysis taxa
+  U <- rowsum(P, to_unit(rownames(P))) > 0
+  fam <- famof(rownames(U)); fam[is.na(fam)] <- rownames(U)[is.na(fam)]
+  is_high <- rownames(U) %in% c(fam_tab$family, "Perciformes", "Actinopteri", "Belonidae", "Triglidae", "Gobiidae", "Mugilidae", "Pleuronectidae")
+  sapply(colnames(U), function(s) { pres <- rownames(U)[U[, s]]; hi <- pres[pres %in% rownames(U)[is_high]]
+    lo <- setdiff(pres, hi); drop <- hi[famof(hi) %in% famof(lo) | hi %in% famof(lo)]; length(pres) - length(drop) }) }
+both <- meta$sample[meta$retained_both]
+P12 <- (r12[, both] > 0) * 1; P16 <- (r16[, both] > 0) * 1
+harm <- tibble(sample = both, units_12S = unit_rich(P12), units_16S = unit_rich(P16))
+U12 <- rowsum(P12, to_unit(rownames(P12))) > 0; U16 <- rowsum(P16, to_unit(rownames(P16))) > 0
+ut <- union(rownames(U12), rownames(U16))
+A <- matrix(FALSE, length(ut), length(both), dimnames = list(ut, both)); B <- A
+A[rownames(U12), ] <- U12; B[rownames(U16), ] <- U16
+harm_taxa <- tibble(unit = ut, n_both = rowSums(A & B), n_12S_only = rowSums(A & !B), n_16S_only = rowSums(!A & B)) %>%
+  mutate(n_any = n_both + n_12S_only + n_16S_only) %>% rowwise() %>%
+  mutate(mcnemar_p = if (n_any >= 5 && n_12S_only + n_16S_only > 0) binom.test(n_12S_only, n_12S_only + n_16S_only)$p.value else NA_real_) %>%
+  ungroup() %>% mutate(mcnemar_p_BH = p.adjust(mcnemar_p, "BH"), favours = case_when(n_16S_only > n_12S_only ~ "16S", n_12S_only > n_16S_only ~ "12S", TRUE ~ "equal")) %>% arrange(desc(n_any))
+write_csv(harm_taxa, file.path(SEN, "S7_marker_comparison_genus_units.csv"))
+wh <- wilcox.test(harm$units_12S, harm$units_16S, paired = TRUE, exact = FALSE)
+
+# matched depth: subsample both markers to the smaller pre-threshold fish-read count of each pair
+tot12 <- colSums(f12$x[, both]); tot16 <- colSums(f16$x[, both]); depth <- pmin(tot12, tot16)
+rarefy_one <- function(x, n) { if (sum(x) <= n) return(x); v <- rep.int(seq_along(x), x); tabulate(sample(v, n), length(x)) }
+NITER <- 200
+md <- map_dfr(seq_len(NITER), function(it) {
+  s12 <- sapply(both, function(s) rarefy_one(f12$x[, s], depth[s])); s16 <- sapply(both, function(s) rarefy_one(f16$x[, s], depth[s]))
+  rownames(s12) <- rownames(f12$x); rownames(s16) <- rownames(f16$x)
+  a <- apply_filter(s12, f12$taxon) > 0; b <- apply_filter(s16, f16$taxon) > 0
+  tibble(iter = it, sample = both, taxa_12S = colSums(a), taxa_16S = colSums(b), units_12S = unit_rich(a * 1), units_16S = unit_rich(b * 1)) })
+md_sum <- md %>% group_by(iter) %>% summarise(median_diff_taxa = median(taxa_16S - taxa_12S), median_diff_units = median(units_16S - units_12S),
+  median_12S = median(taxa_12S), median_16S = median(taxa_16S), prop_pairs_16S_higher = mean(taxa_16S > taxa_12S),
+  p_wilcox = suppressWarnings(wilcox.test(taxa_16S, taxa_12S, paired = TRUE, exact = FALSE)$p.value), .groups = "drop")
+marker_tab <- tibble(comparison = c("Full depth, analysis taxa (primary)", "Full depth, genus-harmonised units",
+                                    sprintf("Matched depth (%d subsamples), analysis taxa", NITER), sprintf("Matched depth (%d subsamples), genus-harmonised units", NITER)),
+  median_12S = c(median(colSums(P12)), median(harm$units_12S), median(md_sum$median_12S), median(md$units_12S)),
+  median_16S = c(median(colSums(P16)), median(harm$units_16S), median(md_sum$median_16S), median(md$units_16S)),
+  median_paired_difference = c(median(colSums(P16) - colSums(P12)), median(harm$units_16S - harm$units_12S),
+                               median(md_sum$median_diff_taxa), median(md_sum$median_diff_units)),
+  difference_95pct_range = c(NA, NA, paste(quantile(md_sum$median_diff_taxa, c(.025, .975)), collapse = " to "),
+                             paste(quantile(md_sum$median_diff_units, c(.025, .975)), collapse = " to ")),
+  p_paired_wilcoxon = c(wilcox.test(colSums(P16), colSums(P12), paired = TRUE, exact = FALSE)$p.value, wh$p.value,
+                        median(md_sum$p_wilcox), NA),
+  prop_iterations_p_lt_05 = c(NA, NA, mean(md_sum$p_wilcox < .05), NA))
+write_csv(marker_tab, file.path(SEN, "S7_marker_depth_matched.csv"))
+depth_tab <- tibble(sample = both, fish_reads_12S_prethreshold = tot12, fish_reads_16S_prethreshold = tot16, matched_depth = depth)
+write_csv(depth_tab, file.path(SEN, "S7_marker_depths.csv"))
+
+# ---- disputed 12S-only taxa -------------------------------------------------------
+disp_tax <- tibble(taxon_12S = c("Ciliata septentrionalis", "Trisopterus minutus"), congener_16S = c("Ciliata mustela", "Trisopterus luscus")) %>%
+  rowwise() %>% mutate(samples_12S = sum(r12[taxon_12S, both] > 0), samples_16S_congener = sum(r16[congener_16S, both] > 0),
+                       co_detected = sum(r12[taxon_12S, both] > 0 & r16[congener_16S, both] > 0)) %>% ungroup()
+write_csv(disp_tax, file.path(SEN, "S7_disputed_12S_taxa.csv"))
+
+# =============================================================================
+# write combined robustness table
+# =============================================================================
+rob <- bind_rows(res) %>% mutate(across(c(R2, F), ~ round(.x, 3)), p = signif(p, 3))
+write_csv(rob, file.path(SEN, "S7_robustness_permanova.csv"))
+sink(file.path(SEN, "S7_notes.txt"))
+cat("Kruskal-Wallis distance ~ season: chi2 =", round(kw_season$statistic, 2), "p =", signif(kw_season$p.value, 3), "\n")
+cat("Shared 1.5km cells:", length(shared_cells), "| samples:", nrow(mc), "| shared 3km cells:", length(shared3), "| samples:", nrow(mc3), "\n"); print(table(mc3$season))
+cat("Feeding counts:\n"); print(feed_counts); print(feed_days)
+cat("Genus-unit Wilcoxon: V =", wh$statistic, "p =", signif(wh$p.value, 3), "\n")
+sink()
+print(rob, n = 100, width = 200); print(disp); print(filt_res, width = 200); print(marker_tab, width = 200)
+print(pw, n = 50, width = 200); print(iv_season %>% filter(p_free_BH < .05), width = 200); print(iv_grp, width = 200)
+print(diag_tab); print(glm_tab); print(month_reads); print(season_dist); print(disp_tax)
+cat("Done.\n")
+})
+```
+
+## 4. Supplementary table exports
+
+Exports the CSV tables used to build the supplementary workbook.
+
+```{r s04}
+local({
+# =============================================================================
+# 07_supplement_tables.R - tables for Supplementary Information S1-S8
+# Run after 01, 03 and 06. Writes output/supplement/*.csv
+# =============================================================================
+suppressPackageStartupMessages({ library(readr); library(dplyr); library(tidyr); library(tibble); library(readxl) })
+IN <- "input"; OUT <- "output"; SUP <- file.path(OUT, "supplement"); dir.create(SUP, showWarnings = FALSE)
+meta <- read_csv(file.path(OUT, "samples.csv"), show_col_types = FALSE)
+read_biom_tsv <- function(f) { x <- read_tsv(f, skip = 1, show_col_types = FALSE); names(x)[1] <- "ASV"; tc <- names(x)[ncol(x)]
+  list(counts = x %>% select(-all_of(tc)) %>% mutate(across(-ASV, as.numeric)) %>% column_to_rownames("ASV") %>% as.matrix(),
+       tax = setNames(x[[tc]], x$ASV)) }
+BL <- list(`12S` = c("BPCRP1-12S", "BPCRP2-12S"), `16S` = c("BPCRP3-16S", "BPCRP4-16S"))
+prey_of <- c(`Sprattus sprattus` = "Sprat", `Clupea harengus` = "Atlantic herring", `Clupea/Sprattus` = "Sprat/herring (12S)",
+             `Sardina pilchardus` = "Sardine", Ammodytidae = "Sandeels", `Trachurus trachurus` = "Atlantic horse mackerel",
+             `Scomber scombrus` = "Atlantic mackerel (not modelled)")
+unit_of <- function(tx) { u <- ifelse(grepl(" ", tx), sub(" .*", "", tx), tx)
+  u[tx %in% c("Sprattus sprattus", "Clupea harengus", "Clupea/Sprattus")] <- "Clupea/Sprattus"; u[tx == "DROP"] <- NA; u }
+
+one_marker <- function(marker, f, mapf, mito = NULL) { bl <- BL[[marker]]
+  tb <- read_biom_tsv(file.path(IN, f)); M <- tb$counts
+  mp <- read_csv(file.path(IN, mapf), show_col_types = FALSE) %>% filter(ASV %in% rownames(M))
+  cols <- paste0(meta$sample, "-", marker)
+  raw_total <- colSums(M[, cols]); fishraw <- M[mp$ASV, cols]
+  blank_max <- apply(M[mp$ASV, bl, drop = FALSE], 1, max)
+  x <- pmax(fishraw - blank_max, 0); colnames(x) <- meta$sample; keep <- mp$analysis_taxon != "DROP"; x <- x[keep, ]
+  thr <- pmax(10, 0.001 * colSums(x)); xf <- x; xf[sweep(xf, 2, thr, "<")] <- 0
+  agg <- rowsum(xf, mp$analysis_taxon[keep])
+  per_sample <- tibble(sample = meta$sample, marker = marker, total_reads_all_ASVs = raw_total,
+                       fish_reads_before_filter = colSums(fishraw[keep, ]), fish_reads_after_blank = colSums(x),
+                       fish_reads_after_filter = colSums(xf), fish_ASVs_after_filter = colSums(xf > 0),
+                       fish_taxa_after_filter = colSums(agg > 0), retained = colSums(xf) >= 500)
+  blanks <- tibble(marker = marker, control = bl, total_reads = colSums(M[, bl]),
+                   fish_reads = colSums(M[mp$ASV, bl]), fish_ASVs = colSums(M[mp$ASV, bl] > 0))
+  ret <- per_sample$sample[per_sample$retained]
+  asv <- mp %>% transmute(marker = marker, ASV, assignment_BLAST = assigned, accepted_taxon = ifelse(analysis_taxon == "DROP", "removed", analysis_taxon),
+                          action = action, family, class, comparison_unit = unit_of(analysis_taxon),
+                          potential_prey_group = unname(prey_of[analysis_taxon]),
+                          total_reads = rowSums(fishraw), reads_in_PCR_controls = rowSums(M[mp$ASV, bl, drop = FALSE]),
+                          samples_detected_after_filter = { z <- rep(0, nrow(mp)); z[keep] <- rowSums(xf[, ret, drop = FALSE] > 0); z })
+  if (!is.null(mito)) asv$assignment_MitoFish_Mitohelper <- sub(".*s__", "", mito$tax[asv$ASV])
+  list(per_sample = per_sample, blanks = blanks, asv = asv) }
+mito12 <- read_biom_tsv(file.path(IN, "12S_table_before_filtering.csv"))
+s12 <- one_marker("12S", "12S_table_blast_results.csv", "taxon_map_12S.csv", mito12)
+s16 <- one_marker("16S", "16S_table_before_filtering.csv", "taxon_map_16S.csv")
+
+# S2: fish reads / ASVs per sample, with threshold outcome
+s2 <- bind_rows(s12$per_sample, s16$per_sample) %>%
+  left_join(meta %>% select(sample, date, month, megafauna), by = "sample") %>% relocate(date, month, megafauna, .after = sample)
+write_csv(s2, file.path(SUP, "TableS2_fish_reads_ASVs_per_sample.csv"))
+s2_sum <- s2 %>% mutate(ok = retained) %>% group_by(marker) %>% summarise(samples = n(), retained_n = sum(ok),
+  median_total_reads = median(total_reads_all_ASVs), median_fish_reads_retained = median(fish_reads_after_filter[ok]),
+  range_fish_reads_retained = paste(range(fish_reads_after_filter[ok]), collapse = "-"),
+  median_fish_ASVs_retained = median(fish_ASVs_after_filter[ok]), median_taxa_retained = median(fish_taxa_after_filter[ok]),
+  samples_500_to_999 = sum(fish_reads_after_filter >= 500 & fish_reads_after_filter < 1000),
+  failed = paste(sample[!ok], collapse = ", "), .groups = "drop")
+write_csv(s2_sum, file.path(SUP, "TableS2b_threshold_summary.csv"))
+write_csv(bind_rows(s12$blanks, s16$blanks), file.path(SUP, "TableS2c_PCR_controls.csv"))
+
+# S3 + S4: manual review summary and ASV taxonomy table
+s4 <- bind_rows(s12$asv, s16$asv) %>% arrange(marker, desc(total_reads))
+write_csv(s4, file.path(SUP, "TableS4_ASV_taxonomy.csv"))
+s3 <- s4 %>% mutate(decision = case_when(action == "kept" ~ "kept as assigned", grepl("^renamed", action) ~ "renamed to the only regional species",
+                                        grepl("^collapsed", action) ~ "moved to a higher rank / grouped", grepl("^dropped", action) ~ "removed")) %>%
+  group_by(marker, decision, reason = action) %>% summarise(ASVs = n(), reads = sum(total_reads),
+  taxa_before = paste(sort(unique(assignment_BLAST)), collapse = "; "), accepted = paste(sort(unique(accepted_taxon)), collapse = "; "), .groups = "drop") %>%
+  arrange(marker, decision)
+write_csv(s3, file.path(SUP, "TableS3_manual_review.csv"))
+
+# S8: retention and fish taxa by marker
+r12 <- read_csv(file.path(OUT, "reads_12S.csv"), show_col_types = FALSE); r16 <- read_csv(file.path(OUT, "reads_16S.csv"), show_col_types = FALSE)
+rank_of <- function(tx) case_when(tx %in% c("Clupea/Sprattus") ~ "species pair", grepl(" ", tx) ~ "species",
+  grepl("idae$", tx) ~ "family", tx %in% c("Perciformes", "Actinopteri") ~ "order or above", TRUE ~ "genus")
+tax_ranks <- bind_rows(tibble(marker = "12S", taxon = r12$taxon, samples = rowSums(r12[, -1] > 0), n = ncol(r12) - 1),
+                       tibble(marker = "16S", taxon = r16$taxon, samples = rowSums(r16[, -1] > 0), n = ncol(r16) - 1)) %>%
+  mutate(rank = rank_of(taxon), freq = samples / n)
+s8 <- tax_ranks %>% group_by(marker) %>% summarise(samples_retained = first(n), fish_taxa = n(),
+  species = sum(rank == "species"), species_pair = sum(rank == "species pair"), genus = sum(rank == "genus"), family = sum(rank == "family"),
+  order_or_above = sum(rank == "order or above"), taxa_in_10pct = sum(freq >= .10), taxa_in_5pct = sum(freq >= .05),
+  taxa_in_1_sample = sum(samples == 1), .groups = "drop")
+write_csv(s8, file.path(SUP, "TableS8_taxa_by_marker.csv"))
+s8m <- meta %>% group_by(month = factor(month, levels = month.name)) %>% summarise(collected = n(), sampling_days = n_distinct(date),
+  retained_12S = sum(retained_12S), retained_16S = sum(retained_16S), retained_both = sum(retained_both), .groups = "drop")
+write_csv(s8m, file.path(SUP, "TableS8b_retention_by_month.csv"))
+write_csv(tax_ranks %>% arrange(marker, desc(samples)), file.path(SUP, "TableS8c_taxon_frequency_by_marker.csv"))
+
+print(s2_sum, width = 200); print(bind_rows(s12$blanks, s16$blanks)); print(s3 %>% select(marker, decision, ASVs, reads), n = 40); print(s8, width = 200); print(s8m)
+})
+```
+
+## 5. GAM diagnostics and bookkeeping checks
+
+k-index, concurvity and randomized quantile residual checks, sprat boundary values, nested taxa, encounter bookkeeping and sample sizes.
+
+```{r s05}
+local({
+# 08_checks.R -- GAM diagnostics and bookkeeping checks
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tidyr);library(tibble);library(purrr);library(mgcv);library(vegan)})
+OUT<-"output"; CR<-file.path(OUT,"checks"); set.seed(20241221)
+month_levels <- c("April","May","June","July","August","September","October","November")
+dist <- read_csv("input/distance_to_shore.csv", show_col_types=FALSE) %>% select(sample, dist_shore_m)
+meta <- read_csv(file.path(OUT,"samples.csv"), show_col_types=FALSE) %>% left_join(dist,by="sample") %>%
+  mutate(day=factor(date), month=factor(month,levels=month_levels), batchA=grepl("^A",PCR_batch),
+         log_dist=log10(pmax(dist_shore_m,10)))
+rm_ <- function(f) read_csv(file.path(OUT,f),show_col_types=FALSE) %>% column_to_rownames("taxon") %>% as.matrix()
+r16<-rm_("reads_16S.csv"); r12<-rm_("reads_12S.csv"); mam<-rm_("marine_mammal_reads_12S.csv")
+pa16<-(r16>0)*1; pa12<-(r12>0)*1
+m16<-meta[match(colnames(pa16),meta$sample),]
+prey <- c(Sprat="Sprattus sprattus",Herring="Clupea harengus",Sardine="Sardina pilchardus",Sandeels="Ammodytidae",
+          Scad="Trachurus trachurus",Mackerel="Scomber scombrus")
+d16 <- bind_cols(m16, as_tibble(sapply(prey,function(t) if(t %in% rownames(pa16)) pa16[t,] else 0)))
+
+## 1. Prey GAM diagnostics ------------------------------------------------------
+pit_ks <- function(f){ y<-f$y; p<-fitted(f); u<-ifelse(y==1, runif(length(y),1-p,1), runif(length(y),0,1-p)); ks.test(u,"punif")$p.value }
+gdiag <- map_dfr(names(prey), function(p){
+  n_det<-sum(d16[[p]]); if(n_det<5||sum(1-d16[[p]])<5) return(tibble(prey=p,n=nrow(d16),n_detected=n_det,note="not fitted (<5 detections or non-detections)"))
+  f <- gam(as.formula(paste0(p," ~ s(doy,k=5)+s(log_dist,k=4)+s(day,bs='re')")),family=binomial,data=d16,method="REML")
+  f0<- gam(as.formula(paste0(p," ~ s(doy,k=5)+s(log_dist,k=4)")),family=binomial,data=d16,method="REML")
+  kc<-k.check(f); cc<-concurvity(f,full=TRUE); s<-summary(f)$s.table
+  tibble(prey=p,n=nrow(d16),n_detected=n_det,note="fitted",
+         edf_doy=s["s(doy)","edf"],p_doy=s["s(doy)","p-value"],p_dist=s["s(log_dist)","p-value"],p_day_RE=s["s(day)","p-value"],
+         kindex_doy=kc["s(doy)","k-index"],kp_doy=kc["s(doy)","p-value"],kindex_dist=kc["s(log_dist)","k-index"],kp_dist=kc["s(log_dist)","p-value"],
+         concurvity_doy=cc["worst","s(doy)"],concurvity_dist=cc["worst","s(log_dist)"],
+         AIC_withRE=AIC(f),AIC_noRE=AIC(f0),p_doy_noRE=summary(f0)$s.table["s(doy)","p-value"],
+         PIT_KS_p=pit_ks(f),dev_expl=summary(f)$dev.expl) }) %>%
+  mutate(p_doy_BH=p.adjust(p_doy,"BH"))
+write_csv(gdiag, file.path(CR,"C1_prey_GAM_diagnostics.csv"))
+
+## 2. Sprat beta GAM: boundaries + alternatives ----------------------------------
+prop <- sweep(t(r16),1,colSums(r16),"/"); idx <- sweep(prop,2,apply(prop,2,max),"/")
+d16$sprat_index<-idx[d16$sample,"Sprattus sprattus"]; d16$sprat_reads<-r16["Sprattus sprattus",d16$sample]; d16$fish_reads<-colSums(r16)[d16$sample]
+n0<-sum(d16$sprat_index==0); n1<-sum(d16$sprat_index==1); N<-nrow(d16)
+fitb <- function(y,lab,dat=d16){ dat$y<-y; f<-gam(y~s(doy,k=5)+s(log_dist,k=4)+s(day,bs="re"),family=betar(link="logit"),data=dat,method="REML")
+  s<-summary(f)$s.table; kc<-k.check(f)
+  tibble(model=lab,n=nrow(dat),edf_doy=s["s(doy)","edf"],p_doy=s["s(doy)","p-value"],p_dist=s["s(log_dist)","p-value"],p_day_RE=s["s(day)","p-value"],
+         kindex_doy=kc["s(doy)","k-index"],dev_expl=summary(f)$dev.expl) }
+beta_tab <- bind_rows(
+  fitb(pmin(pmax(d16$sprat_index,1e-4),1-1e-4),"Main: squeeze to [1e-4, 1-1e-4]"),
+  fitb(pmin(pmax(d16$sprat_index,1e-3),1-1e-3),"Squeeze to [1e-3, 1-1e-3]"),
+  fitb((d16$sprat_index*(N-1)+0.5)/N,"Smithson-Verkuilen transform"),
+  { k<-d16$sprat_index>0 & d16$sprat_index<1; fitb(d16$sprat_index[k],"Zeros and the single 1 removed",d16[k,]) },
+  { dd<-mutate(d16,y=pmin(pmax(sprat_reads/fish_reads,1e-4),1-1e-4)); fitb(dd$y,"Raw sprat proportion of fish reads (no max-scaling)",dd) })
+d16$obs<-factor(seq_len(N))
+fb <- gam(cbind(sprat_reads,fish_reads-sprat_reads)~s(doy,k=5)+s(log_dist,k=4)+s(day,bs="re")+s(obs,bs="re"),family=binomial,data=d16,method="REML")
+sb<-summary(fb)$s.table
+beta_tab <- bind_rows(beta_tab, tibble(model="Binomial GAMM on sprat vs other fish reads, observation-level RE",n=N,edf_doy=sb["s(doy)","edf"],
+  p_doy=sb["s(doy)","p-value"],p_dist=sb["s(log_dist)","p-value"],p_day_RE=sb["s(day)","p-value"],kindex_doy=k.check(fb)["s(doy)","k-index"],dev_expl=summary(fb)$dev.expl)) %>%
+  mutate(values_at_0=n0, values_at_1=n1)
+write_csv(beta_tab, file.path(CR,"C2_sprat_index_GAM_sensitivity.csv"))
+
+## 3. Nested taxa (parent and child in the same sample) ---------------------------
+fam <- read_csv(file.path(OUT,"taxon_family.csv"),show_col_types=FALSE)
+nested <- function(pa,label){
+  tx<-rownames(pa); gen<-tx[!grepl(" ",tx) & !grepl("idae$|formes$|/",tx)]
+  rows<-map_dfr(gen,function(g){ kids<-tx[startsWith(tx,paste0(g," "))]; if(!length(kids)) return(NULL)
+    both<-pa[g,]>0 & colSums(pa[kids,,drop=FALSE])>0
+    tibble(marker=label,parent=g,children=paste(kids,collapse="; "),samples_parent=sum(pa[g,]>0),samples_parent_and_child=sum(both)) })
+  famp<-tx[grepl("idae$",tx)]
+  rows2<-map_dfr(famp,function(f){ kids<-fam$analysis_taxon[fam$family==f & fam$analysis_taxon!=f]; kids<-intersect(kids,tx); if(!length(kids)) return(NULL)
+    both<-pa[f,]>0 & colSums(pa[kids,,drop=FALSE])>0
+    tibble(marker=label,parent=f,children=paste(kids,collapse="; "),samples_parent=sum(pa[f,]>0),samples_parent_and_child=sum(both)) })
+  bind_rows(rows,rows2) }
+ret12<-meta$sample[meta$retained_12S]; ret16<-meta$sample[meta$retained_16S]
+nest_tab<-bind_rows(nested(pa12[,intersect(colnames(pa12),ret12)],"12S"),nested(pa16[,intersect(colnames(pa16),ret16)],"16S"))
+write_csv(nest_tab,file.path(CR,"C3_nested_taxa.csv"))
+drop_nested <- function(pa){ tx<-rownames(pa); out<-pa
+  for(i in seq_len(nrow(nest_tab))){ p<-nest_tab$parent[i]; if(!p %in% tx) next; kids<-intersect(strsplit(nest_tab$children[i],"; ")[[1]],tx)
+    has<-colSums(pa[kids,,drop=FALSE])>0; out[p,has]<-0 }; out }
+both<-meta$sample[meta$retained_both]
+rich_raw<-tibble(sample=both,r12=colSums(pa12[,both]>0),r16=colSums(pa16[,both]>0))
+rich_nn <-tibble(sample=both,r12=colSums(drop_nested(pa12[,both])>0),r16=colSums(drop_nested(pa16[,both])>0))
+rich_cmp<-tibble(version=c("As analysed","Nested parents removed when a child is present"),
+  median_12S=c(median(rich_raw$r12),median(rich_nn$r12)),median_16S=c(median(rich_raw$r16),median(rich_nn$r16)),
+  wilcox_p=c(wilcox.test(rich_raw$r12,rich_raw$r16,paired=TRUE,exact=FALSE)$p.value,wilcox.test(rich_nn$r12,rich_nn$r16,paired=TRUE,exact=FALSE)$p.value),
+  samples_changed_12S=c(0,sum(rich_raw$r12!=rich_nn$r12)),samples_changed_16S=c(0,sum(rich_raw$r16!=rich_nn$r16)))
+write_csv(rich_cmp,file.path(CR,"C3_richness_nested_removed.csv"))
+# season median richness with nested removed (16S)
+rn16<-colSums(drop_nested(pa16[,ret16])>0); m<-meta[match(ret16,meta$sample),]
+seas<-ifelse(m$month%in%c("April","May"),"Spring",ifelse(m$month%in%c("June","July","August"),"Summer","Autumn"))
+write_csv(tibble(season=seas,raw=colSums(pa16[,ret16]>0),nested_removed=rn16) %>% group_by(season) %>% summarise(n=n(),median_raw=median(raw),median_nested_removed=median(nested_removed)),
+          file.path(CR,"C3_richness_by_season_nested_removed.csv"))
+
+## 4. Encounter and mammal bookkeeping ------------------------------------------
+mk <- meta %>% filter(sighted_Mw)
+enc <- tibble(item=c("Samples with minke whale recorded","Sampling days with minke whale recorded","  of which minke only (samples)","  of which minke + common dolphin (samples)",
+                     "Samples with common dolphin recorded","Samples with grey seal recorded","Samples with no megafauna recorded","Samples in 'Other' (excluded: <5 samples per type)",
+                     "Samples with any minke 12S reads","Samples with minke reads >=10","  of which minke recorded","Minke-recorded samples with minke reads >=10",
+                     "Minke-recorded samples noted as fluke-print"),
+  value=c(nrow(mk),n_distinct(mk$date),sum(meta$megafauna=="Mw",na.rm=TRUE),sum(grepl("Mw",meta$megafauna)&grepl("Cd",meta$megafauna)),
+          sum(meta$sighted_Cd),sum(meta$sighted_Gs),sum(is.na(meta$megafauna)|meta$megafauna%in%c("","Na")),sum(meta$encounter_group=="Other"),
+          sum(mam["Balaenoptera acutorostrata",]>0),sum(mam["Balaenoptera acutorostrata",]>=10),
+          sum(mam["Balaenoptera acutorostrata",meta$sample[meta$sighted_Mw]]>=10),sum(mam["Balaenoptera acutorostrata",meta$sample[meta$sighted_Mw]]>=10),
+          sum(grepl("luke",mk$notes,ignore.case=TRUE))))
+write_csv(enc,file.path(CR,"C4_encounter_bookkeeping.csv"))
+write_csv(meta %>% filter(encounter_group=="Other") %>% count(megafauna,name="samples"),file.path(CR,"C4_other_group_composition.csv"))
+write_csv(meta %>% filter(is.na(megafauna)|megafauna=="Na") %>% select(sample,date,feeding,retained_16S),file.path(CR,"C4_none_recorded_samples.csv"))
+write_csv(tibble(taxon=rownames(pa16), detections_16S=rowSums(pa16[,ret16])) %>% filter(taxon %in% prey),file.path(CR,"C4_prey_detection_counts.csv"))
+
+## 5. Sample sizes per analysis -----------------------------------------------
+d3<-filter(m16,encounter_group!="Other")
+ss<-tribble(~analysis,~marker,~samples,~days,
+ "Samples collected","-",nrow(meta),n_distinct(meta$date),
+ "Retained, 12S","12S",sum(meta$retained_12S),n_distinct(meta$date[meta$retained_12S]),
+ "Retained, 16S","16S",sum(meta$retained_16S),n_distinct(meta$date[meta$retained_16S]),
+ "Retained by both (marker comparison)","both",length(both),n_distinct(meta$date[meta$retained_both]),
+ "Seasonal PERMANOVA, indicators, prey GAMs, sprat index","16S",nrow(m16),n_distinct(m16$date),
+ "Encounter-group PERMANOVA and indicators (4 groups)","16S",nrow(d3),n_distinct(d3$date),
+ "Single-species encounter sensitivity","16S",sum(m16$megafauna%in%c("Mw","Cd","Gs")|is.na(m16$megafauna)),NA,
+ "Feeding (minke/dolphin, feeding recorded)","16S",nrow(filter(d3,encounter_group%in%c("Common dolphin only","Minke present"),feeding%in%c("Yes","No"))),NA,
+ "Marine mammal eDNA vs sightings","12S",ncol(mam),n_distinct(meta$date))
+write_csv(ss,file.path(CR,"C5_sample_sizes.csv"))
+cat("done\n")
+})
+```
+
+## 6. Whole-day permutation of prey GAMs (all samples)
+
+```{r s06}
+local({
+# 09_gam_wholeday.R -- prey GAM day-of-year trends tested by whole-day permutation
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tibble);library(purrr);library(mgcv)})
+set.seed(20241221); NP <- 999
+dist <- read_csv("input/distance_to_shore.csv",show_col_types=FALSE) %>% select(sample,dist_shore_m)
+m <- read_csv("output/samples.csv",show_col_types=FALSE) %>% left_join(dist,by="sample") %>% filter(retained_16S) %>%
+  mutate(log_dist=log10(pmax(dist_shore_m,10)), day=factor(date))
+r16 <- read_csv("output/reads_16S.csv",show_col_types=FALSE) %>% column_to_rownames("taxon") %>% as.matrix()
+m <- m[match(colnames(r16),m$sample),] %>% filter(!is.na(sample))
+prey <- c(Sprat="Sprattus sprattus",Herring="Clupea harengus",Sardine="Sardina pilchardus",Sandeels="Ammodytidae",Scad="Trachurus trachurus")
+for(p in names(prey)) m[[p]] <- as.integer(r16[prey[p],m$sample]>0)
+prop <- r16["Sprattus sprattus",m$sample]/colSums(r16[,m$sample]); m$sprat_idx <- pmin(pmax(prop/max(prop),1e-4),1-1e-4)
+days <- levels(m$day); dmap <- tapply(m$doy,m$day,function(x) x[1])
+stat <- function(y,dat,fam){ dat$y<-y
+  f1<-gam(y~s(doy,k=5)+s(log_dist,k=4),family=fam,data=dat,method="ML")
+  f0<-gam(y~s(log_dist,k=4),family=fam,data=dat,method="ML"); 2*(logLik(f1)-logLik(f0)) }
+res <- map_dfr(c(names(prey),"sprat_idx"), function(p){
+  fam <- if(p=="sprat_idx") betar(link="logit") else binomial
+  obs <- stat(m[[p]],m,fam)
+  null <- replicate(NP,{ d2<-m; sh<-setNames(sample(dmap),names(dmap)); d2$doy<-sh[as.character(d2$day)]; stat(d2[[p]],d2,fam) })
+  tibble(response=p, LR_obs=as.numeric(obs), p_wholeday=(sum(null>=obs)+1)/(NP+1)) }) %>%
+  mutate(p_wholeday_BH = ifelse(response=="sprat_idx", NA, p.adjust(ifelse(response=="sprat_idx",NA,p_wholeday),"BH")))
+res$p_wholeday_BH[res$response!="sprat_idx"] <- p.adjust(res$p_wholeday[res$response!="sprat_idx"],"BH")
+write_csv(res,"output/checks/C6_prey_GAM_wholeday_permutation.csv"); print(res)
+})
+```
+
+## 7. Supporting Figure 6: distance by encounter group
+
+```{r s07}
+local({
+suppressPackageStartupMessages({library(readr);library(dplyr);library(ggplot2)})
+theme_set(theme_classic(base_size = 15) + theme(plot.background = element_rect(fill = "transparent", colour = NA), panel.background = element_rect(fill = "transparent", colour = NA)))
+d <- read_csv("output/samples.csv", show_col_types=FALSE) %>% filter(retained_16S) %>%
+  left_join(read_csv("input/distance_to_shore.csv", show_col_types=FALSE) %>% select(sample, dist_shore_m), by="sample") %>%
+  mutate(g = recode(encounter_group, "None recorded" = "No megafauna\nrecorded", "Common dolphin only" = "Common dolphin\nonly"),
+         g = factor(g, levels = c("No megafauna\nrecorded", "Common dolphin\nonly", "Minke present", "Grey seal", "Other")))
+p <- ggplot(d, aes(g, dist_shore_m)) + geom_boxplot(outlier.shape = NA) + geom_jitter(width = .15, alpha = .5, size = 1.8) +
+  scale_y_log10(labels = scales::label_comma()) + labs(x = NULL, y = "Distance to shore (m, log scale)")
+ggsave("output/figures/FigS2_distance_by_encounter_group.png", p, width = 9, height = 5.5, dpi = 600, bg = "transparent"); print(table(d$g))
+})
+```
+
+## 8. Supporting Figure 2: rarefaction of all vs fish ASVs
+
+```{r s08}
+local({
+# 12_rarefaction.R -- rarefaction curves: all ASVs vs fish ASVs, per marker (Supporting Figure)
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tidyr);library(tibble);library(vegan);library(ggplot2);library(readxl)})
+IN <- "input"; set.seed(20241221)
+theme_set(theme_classic(base_size = 15) + theme(plot.background = element_rect(fill = "transparent", colour = NA),
+  panel.background = element_rect(fill = "transparent", colour = NA), legend.background = element_rect(fill = "transparent", colour = NA),
+  strip.background = element_blank(), strip.text = element_text(face = "bold", size = 14)))
+rd <- function(f){ x <- read_tsv(file.path(IN,f), skip = 1, show_col_types = FALSE); names(x)[1] <- "ASV"
+  x %>% select(-ncol(x)) %>% mutate(across(-ASV, as.numeric)) %>% column_to_rownames("ASV") %>% as.matrix() }
+meta <- read_csv("output/samples.csv", show_col_types = FALSE)
+months <- c("April","May","June","July","August","September","October","November")
+res <- list(); summ <- list()
+for (mk in c("12S","16S")) {
+  all <- rd(paste0(mk, "_table_before_filtering.csv"))
+  map <- read_csv(file.path(IN, paste0("taxon_map_", mk, ".csv")), show_col_types = FALSE) %>% filter(analysis_taxon != "DROP")
+  cols <- paste0(meta$sample, "-", mk); cols <- cols[cols %in% colnames(all)]
+  fishASV <- intersect(map$ASV, rownames(all))
+  cat(mk, "ASVs all:", nrow(all), " fish in table:", length(fishASV), "of", nrow(map), "\n")
+  for (set in c("All ASVs","Fish ASVs")) {
+    M <- if (set == "All ASVs") all[, cols] else all[fishASV, cols, drop = FALSE]
+    M <- round(M); tot <- colSums(M)
+    for (j in seq_along(cols)) {
+      n <- tot[j]; if (n < 2) next
+      steps <- unique(round(c(exp(seq(0, log(n), length.out = 80)), seq(1, n, length.out = 60))))
+      r <- as.numeric(rarefy(M[, j], steps))
+      s <- sub(paste0("-", mk), "", cols[j])
+      res[[length(res)+1]] <- tibble(marker = mk, set = set, sample = s, depth = steps, asvs = r)
+      # saturation: ASVs gained over the last 10% of reads
+      gain <- if (n >= 20) as.numeric(rarefy(M[, j], n)) - as.numeric(rarefy(M[, j], floor(.9 * n))) else NA
+      summ[[length(summ)+1]] <- tibble(marker = mk, set = set, sample = s, reads = n, asvs = sum(M[, j] > 0), gain_last10pct = gain)
+    }
+  }
+}
+cur <- bind_rows(res) %>% left_join(meta %>% select(sample, month), by = "sample") %>% mutate(month = factor(month, levels = months))
+S <- bind_rows(summ)
+sat <- S %>% group_by(marker, set) %>% summarise(samples = n(), median_reads = median(reads), median_ASVs = median(asvs),
+  median_gain_last10pct = median(gain_last10pct, na.rm = TRUE), pct_saturated = mean(gain_last10pct < 1, na.rm = TRUE) * 100, .groups = "drop")
+dir.create("output/supplement", showWarnings = FALSE)
+write_csv(S, "output/supplement/TableS2d_rarefaction_per_sample.csv"); write_csv(sat, "output/supplement/TableS2e_rarefaction_summary.csv"); print(sat)
+vl <- tibble(set = "Fish ASVs", x = 500)
+p <- ggplot(cur, aes(depth, asvs, group = sample, colour = month)) + geom_line(alpha = .55, linewidth = .45) +
+  geom_vline(data = vl, aes(xintercept = x), linetype = "dashed", colour = "grey30") +
+  facet_grid(set ~ marker, scales = "free") + scale_colour_viridis_d(name = "Month", drop = FALSE) +
+  scale_x_log10(breaks = c(1, 10, 100, 1000, 1e4, 1e5), labels = c("1", "10", "100", "1k", "10k", "100k")) + labs(x = "Reads sampled (log scale)", y = "ASVs (rarefied)") +
+  guides(colour = guide_legend(override.aes = list(linewidth = 1.2, alpha = 1)))
+tag <- tibble(marker = c("12S","16S","12S","16S"), set = c("All ASVs","All ASVs","Fish ASVs","Fish ASVs"), lab = c("a)","b)","c)","d)"))
+p <- p + geom_text(data = tag, aes(x = 1, y = Inf, label = lab), inherit.aes = FALSE, hjust = 0.4, vjust = 1.3, fontface = "bold", size = 6)
+ggsave("output/figures/SI/FigS2_rarefaction_all_vs_fish.png", p, width = 11, height = 8, dpi = 600, bg = "transparent")
+d90 <- cur %>% group_by(marker, set, sample) %>% mutate(fin = max(asvs)) %>%
+  summarise(depth90 = min(depth[asvs >= 0.9 * fin]), reads = max(depth), .groups = "drop") %>%
+  group_by(marker, set) %>% summarise(median_depth_90pct = median(depth90), q75_depth_90pct = quantile(depth90, .75),
+    pct_samples_90pct_by_500 = mean(depth90 <= 500) * 100, .groups = "drop")
+write_csv(left_join(sat, d90, by = c("marker","set")), "output/supplement/TableS2e_rarefaction_summary.csv"); print(d90)
+})
+```
+
+## 9. Supporting Figure 7: depth-matched marker comparison
+
+200 iterations of subsampling 16S fish reads to each sample's 12S fish-read count.
+
+```{r s09}
+local({
+# =============================================================================
+# 06_sensitivity.R  -  robustness checks
+#   A. permutation structure: free vs whole-day vs within-day; term order
+#   B. dispersion (betadisper) for season, encounter group, feeding
+#   C. season vs sampling location: distance by season, no seals, + encounter
+#      group, no Oct-Nov, common area, one sample per day
+#   D. sprat dominance: richness vs depth / sprat share; alternative ASV
+#      filters (from raw ASV tables); sprat removed
+#   E. marker comparison at matched sequencing depth; genus-harmonised units
+#   F. single-species encounters; feeding with predator identity
+# Outputs: output/sensitivity/*.csv, figures FigS4-S6
+# =============================================================================
+suppressPackageStartupMessages({
+  library(readr); library(readxl); library(dplyr); library(tidyr); library(tibble); library(purrr)
+  library(vegan); library(ggplot2); library(patchwork)
+})
+set.seed(20241221)
+OUT <- "output"; SEN <- file.path(OUT, "sensitivity"); FIG <- file.path(OUT, "figures")
+dir.create(SEN, showWarnings = FALSE)
+NPERM <- 999
+theme_set(theme_classic(base_size = 15) + theme(plot.background = element_rect(fill = "transparent", colour = NA),
+  panel.background = element_rect(fill = "transparent", colour = NA), legend.background = element_rect(fill = "transparent", colour = NA),
+  strip.background = element_blank(), strip.text = element_text(face = "bold"), plot.tag = element_text(face = "bold")))
+month_levels <- c("April","May","June","July","August","September","October","November")
+
+# ---- data (as in 03_analyses.R) ----------------------------------------------
+dist <- read_csv("input/distance_to_shore.csv", show_col_types = FALSE) %>% select(sample, dist_shore_m)
+meta <- read_csv(file.path(OUT, "samples.csv"), show_col_types = FALSE) %>%
+  left_join(dist, by = "sample") %>%
+  mutate(day = factor(date), month = factor(month, levels = month_levels),
+         batchA = grepl("^A", PCR_batch), doy_c = doy - mean(doy), doy_c2 = doy_c^2,
+         log_dist = log10(pmax(dist_shore_m, 10)),
+         season = factor(case_when(month %in% c("April","May") ~ "Spring",
+                                   month %in% c("June","July","August") ~ "Summer", TRUE ~ "Autumn"),
+                         levels = c("Spring","Summer","Autumn")))
+read_mat <- function(f) read_csv(file.path(OUT, f), show_col_types = FALSE) %>% column_to_rownames("taxon") %>% as.matrix()
+r16 <- read_mat("reads_16S.csv"); r12 <- read_mat("reads_12S.csv")
+pa16 <- (r16 > 0) * 1
+m16 <- meta[match(colnames(pa16), meta$sample), ]
+occ <- rowMeans(pa16); common10 <- names(occ)[occ >= .10]
+
+# ---- PERMANOVA engine with custom permutation schemes -------------------------
+# pseudo-F for a block of terms given covariates; Jaccard on presence/absence
+gower <- function(D) { A <- -0.5 * as.matrix(D)^2; n <- nrow(A); J <- diag(n) - 1/n; J %*% A %*% J }
+ss_hat <- function(G, X) { q <- qr(X); Q <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]; sum((t(Q) %*% G) * t(Q)) }
+perm_free   <- function(d, vars) { i <- sample(nrow(d)); d[vars] <- d[i, vars]; d }
+perm_day    <- function(d, vars) {             # whole sampling days swapped (variables constant within a day)
+  bl <- levels(droplevels(d$day)); mp <- setNames(sample(bl), bl)
+  src <- match(mp[as.character(d$day)], as.character(d$day)); d[vars] <- d[src, vars]; d }
+perm_within <- function(d, vars) {             # shuffled among samples of the same day
+  i <- seq_len(nrow(d)); for (g in split(i, droplevels(d$day))) if (length(g) > 1) i[g] <- g[sample.int(length(g))]
+  d[vars] <- d[i, vars]; d }
+pf_test <- function(Y, d, cov, test, scheme = perm_free, vars = NULL, nperm = NPERM) {
+  k <- rowSums(Y) > 0; Y <- Y[k, , drop = FALSE]; d <- d[k, , drop = FALSE] %>% droplevels()
+  G <- gower(vegdist(Y, "jaccard", binary = TRUE)); sst <- sum(diag(G)); n <- nrow(Y)
+  Xr <- model.matrix(as.formula(paste("~", cov)), d)
+  ssr <- ss_hat(G, Xr)
+  fstat <- function(dd) { Xf <- model.matrix(as.formula(paste("~", cov, "+", test)), dd)
+    ssf <- ss_hat(G, Xf); dft <- qr(Xf)$rank - qr(Xr)$rank
+    c(F = ((ssf - ssr) / dft) / ((sst - ssf) / (n - qr(Xf)$rank)), R2 = (ssf - ssr) / sst, df = dft) }
+  obs <- fstat(d)
+  if (is.null(vars)) vars <- all.vars(as.formula(paste("~", test)))
+  pf <- replicate(nperm, fstat(scheme(d, vars))["F"])
+  tibble(n = n, days = nlevels(d$day), df = obs[["df"]], R2 = obs[["R2"]], F = obs[["F"]],
+         p = (1 + sum(pf >= obs[["F"]])) / (nperm + 1)) }
+Yof <- function(d, taxa = common10, P = pa16) t(P[taxa, d$sample, drop = FALSE])
+COV0 <- "1"; DOY <- "doy_c + doy_c2"
+
+res <- list(); addr <- function(section, check, data, scheme, out, term) {
+  res[[length(res) + 1]] <<- bind_cols(tibble(section = section, check = check, data = data, permutation = scheme, term = term), out) }
+
+read_biom_tsv <- function(f) { x <- read_tsv(f, skip = 1, show_col_types = FALSE); names(x)[1] <- "ASV"; tc <- names(x)[ncol(x)]
+  x %>% select(-all_of(tc)) %>% mutate(across(-ASV, as.numeric)) %>% column_to_rownames("ASV") %>% as.matrix() }
+BL <- list(`12S` = c("BPCRP1-12S", "BPCRP2-12S"), `16S` = c("BPCRP3-16S", "BPCRP4-16S"))
+raw_fish <- function(marker, f, mapf) {          # blank-subtracted fish ASV counts, before per-sample thresholds
+  M <- read_biom_tsv(file.path("input", f)); mp <- read_csv(file.path("input", mapf), show_col_types = FALSE) %>%
+    filter(ASV %in% rownames(M), analysis_taxon != "DROP")
+  x <- pmax(M[mp$ASV, paste0(meta$sample, "-", marker)] - apply(M[mp$ASV, BL[[marker]], drop = FALSE], 1, max), 0)
+  colnames(x) <- meta$sample; list(x = x, taxon = mp$analysis_taxon) }
+f16 <- raw_fish("16S", "16S_table_before_filtering.csv", "taxon_map_16S.csv")
+f12 <- raw_fish("12S", "12S_table_blast_results.csv", "taxon_map_12S.csv")
+apply_filter <- function(x, taxon, min_reads = 10, min_prop = 0.001) {
+  thr <- pmax(min_reads, min_prop * colSums(x)); x[sweep(x, 2, thr, "<")] <- 0; rowsum(x, taxon) }
+fam_tab <- read_csv(file.path(OUT, "taxon_family.csv"), show_col_types = FALSE)
+to_unit <- function(tx) { u <- ifelse(grepl(" ", tx), sub(" .*", "", tx), tx)       # species -> genus
+  u[tx %in% c("Sprattus sprattus", "Clupea harengus", "Clupea/Sprattus")] <- "Clupea/Sprattus"; u }
+# per-sample richness without nested double counting: a higher-rank unit is counted only if no
+# lower-rank unit of the same family is present in that sample
+famof <- function(u) { f <- fam_tab$family[match(u, fam_tab$analysis_taxon)]
+  g <- fam_tab$family[match(u, sub(" .*", "", fam_tab$analysis_taxon))]; ifelse(is.na(f), g, f) }
+unit_rich <- function(P) { # P: taxa x samples presence, rows analysis taxa
+  U <- rowsum(P, to_unit(rownames(P))) > 0
+  fam <- famof(rownames(U)); fam[is.na(fam)] <- rownames(U)[is.na(fam)]
+  is_high <- rownames(U) %in% c(fam_tab$family, "Perciformes", "Actinopteri", "Belonidae", "Triglidae", "Gobiidae", "Mugilidae", "Pleuronectidae")
+  sapply(colnames(U), function(s) { pres <- rownames(U)[U[, s]]; hi <- pres[pres %in% rownames(U)[is_high]]
+    lo <- setdiff(pres, hi); drop <- hi[famof(hi) %in% famof(lo) | hi %in% famof(lo)]; length(pres) - length(drop) }) }
+both <- meta$sample[meta$retained_both]
+P12 <- (r12[, both] > 0) * 1; P16 <- (r16[, both] > 0) * 1
+
+# matched depth: subsample both markers to the smaller pre-threshold fish-read count of each pair
+tot12 <- colSums(f12$x[, both]); tot16 <- colSums(f16$x[, both]); depth <- pmin(tot12, tot16)
+rarefy_one <- function(x, n) { if (sum(x) <= n) return(x); v <- rep.int(seq_along(x), x); tabulate(sample(v, n), length(x)) }
+NITER <- 200
+md <- map_dfr(seq_len(NITER), function(it) {
+  s12 <- sapply(both, function(s) rarefy_one(f12$x[, s], depth[s])); s16 <- sapply(both, function(s) rarefy_one(f16$x[, s], depth[s]))
+  rownames(s12) <- rownames(f12$x); rownames(s16) <- rownames(f16$x)
+  a <- apply_filter(s12, f12$taxon) > 0; b <- apply_filter(s16, f16$taxon) > 0
+  tibble(iter = it, sample = both, taxa_12S = colSums(a), taxa_16S = colSums(b), units_12S = unit_rich(a * 1), units_16S = unit_rich(b * 1)) })
+md_sum <- md %>% group_by(iter) %>% summarise(median_diff_taxa = median(taxa_16S - taxa_12S), median_diff_units = median(units_16S - units_12S),
+  median_12S = median(taxa_12S), median_16S = median(taxa_16S), prop_pairs_16S_higher = mean(taxa_16S > taxa_12S),
+  p_wilcox = suppressWarnings(wilcox.test(taxa_16S, taxa_12S, paired = TRUE, exact = FALSE)$p.value), .groups = "drop")
+write_csv(md, file.path(SEN, "S7_marker_depth_matched_iterations.csv"))
+theme_set(theme_classic(base_size = 15) + theme(plot.background = element_rect(fill = "transparent", colour = NA),
+  panel.background = element_rect(fill = "transparent", colour = NA), legend.background = element_rect(fill = "transparent", colour = NA)))
+ps <- md %>% group_by(sample) %>% summarise(t12 = mean(taxa_12S), t16 = mean(taxa_16S), lo16 = quantile(taxa_16S, .025), hi16 = quantile(taxa_16S, .975),
+  lo12 = quantile(taxa_12S, .025), hi12 = quantile(taxa_12S, .975), .groups = "drop") %>%
+  left_join(tibble(sample = both, full12 = colSums(P12), full16 = colSums(P16), depth = depth[both]), by = "sample")
+mx <- max(c(ps$hi16, ps$full16)) + 1
+pa <- ggplot(ps, aes(t12, t16)) + geom_abline(linetype = "dashed", colour = "grey50") +
+  geom_errorbar(aes(ymin = lo16, ymax = hi16), width = 0, colour = "grey70") + geom_errorbarh(aes(xmin = lo12, xmax = hi12), height = 0, colour = "grey70") +
+  geom_point(aes(fill = log10(depth)), shape = 21, size = 2.8) + scale_fill_viridis_c(name = "Matched depth\n(log10 reads)") +
+  coord_equal(xlim = c(0, mx), ylim = c(0, mx)) + labs(x = "12S taxa per sample (matched depth)", y = "16S taxa per sample (matched depth)")
+bx <- bind_rows(tibble(marker = "12S", depth = "Full depth", taxa = ps$full12), tibble(marker = "12S", depth = "Matched depth", taxa = ps$t12),
+                tibble(marker = "16S", depth = "Full depth", taxa = ps$full16), tibble(marker = "16S", depth = "Matched depth", taxa = ps$t16)) %>%
+  mutate(depth = factor(depth, levels = c("Full depth", "Matched depth")))
+pb <- ggplot(bx, aes(depth, taxa, fill = marker)) + geom_boxplot(outlier.shape = NA, position = position_dodge(.8), width = .7) +
+  geom_point(position = position_jitterdodge(jitter.width = .15, dodge.width = .8, seed = 1), size = 1.2, alpha = .5, colour = "black") +
+  scale_fill_manual(values = c("12S" = "white", "16S" = "grey70"), name = "Marker") + labs(x = NULL, y = "Fish taxa per sample")
+p <- (pa + pb + plot_layout(widths = c(1.2, 1))) + plot_annotation(tag_levels = list(c("a)", "b)"))) & theme(plot.tag = element_text(face = "bold", size = 16))
+ggsave(file.path(FIG, "SI", "FigS_depth_matched_marker_comparison.png"), p, width = 13, height = 6, dpi = 600, bg = "transparent")
+cat("samples where mean 16S > 12S:", mean(ps$t16 > ps$t12), "\n"); print(summary(ps[, c("t12","t16","full12","full16")]))
+nab <- sum(ps$t16 > ps$t12); neq <- sum(ps$t16 == ps$t12); nbe <- sum(ps$t16 < ps$t12)
+pa1 <- pa + annotate("text", x = mx * 0.40, y = 1, hjust = 0, vjust = 0, size = 4.6,
+  label = sprintf("16S > 12S: %d of %d samples\n16S = 12S: %d\n16S < 12S: %d", nab, nrow(ps), neq, nbe))
+cat("above", nab, "equal", neq, "below", nbe, "\n")
+ggsave(file.path(FIG, "SI", "FigS_depth_matched_marker_comparison_single.png"), pa1, width = 8, height = 6.5, dpi = 600, bg = "transparent")
+})
+```
+
+## 10. Whiting and Trisopterus as prey groups (all samples)
+
+```{r s10}
+local({
+# 14_add_prey_whiting_trisopterus.R -- add whiting and Trisopterus as prey groups
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tibble);library(purrr);library(mgcv)})
+set.seed(20241221); NP <- 999
+dist <- read_csv("input/distance_to_shore.csv",show_col_types=FALSE) %>% select(sample,dist_shore_m)
+rm_ <- function(f) read_csv(f,show_col_types=FALSE)%>%column_to_rownames("taxon")%>%as.matrix()
+r16 <- rm_("output/reads_16S.csv"); r12 <- rm_("output/reads_12S.csv")
+m <- read_csv("output/samples.csv",show_col_types=FALSE) %>% left_join(dist,by="sample") %>% filter(retained_16S) %>%
+  mutate(log_dist=log10(pmax(dist_shore_m,10)), day=factor(date))
+m <- m[match(intersect(colnames(r16), m$sample), m$sample),]
+g16 <- function(pat) { tx <- grep(pat, rownames(r16), value=TRUE); if(!length(tx)) return(rep(0,nrow(m))); as.integer(colSums(r16[tx, m$sample, drop=FALSE])>0) }
+g12 <- function(pat) { tx <- grep(pat, rownames(r12), value=TRUE); out <- rep(0L, nrow(m)); ok <- m$sample %in% colnames(r12) & m$retained_12S
+  if(length(tx)) out[ok] <- as.integer(colSums(r12[tx, m$sample[ok], drop=FALSE])>0); out }
+cat("16S taxa matched:", grep("Merlangius|Trisopterus", rownames(r16), value=TRUE), "\n12S:", grep("Merlangius|Trisopterus", rownames(r12), value=TRUE), "\n")
+m$Whiting_16S <- g16("^Merlangius"); m$Whiting_12S <- g12("^Merlangius")
+m$Trisopterus_16S <- g16("^Trisopterus"); m$Trisopterus_12S <- g12("^Trisopterus")
+m$Whiting_either <- pmax(m$Whiting_16S, m$Whiting_12S); m$Trisopterus_either <- pmax(m$Trisopterus_16S, m$Trisopterus_12S)
+cnt <- sapply(c("Whiting_16S","Whiting_12S","Whiting_either","Trisopterus_16S","Trisopterus_12S","Trisopterus_either"), function(v) sum(m[[v]])); print(cnt)
+dmap <- tapply(m$doy, m$day, function(x) x[1])
+fit1 <- function(v){ y <- m[[v]]; if(sum(y)<10 || sum(1-y)<10) return(tibble(response=v, detections=sum(y), note="not modelled (<10 detections)"))
+  f <- gam(as.formula(paste0(v," ~ s(doy,k=5)+s(log_dist,k=4)+s(day,bs='re')")), family=binomial, data=m, method="REML"); s <- summary(f)$s.table
+  st <- function(d){ d$y<-d[[v]]; 2*(logLik(gam(y~s(doy,k=5)+s(log_dist,k=4),family=binomial,data=d,method="ML"))-logLik(gam(y~s(log_dist,k=4),family=binomial,data=d,method="ML"))) }
+  obs <- st(m); null <- replicate(NP, { d<-m; sh<-setNames(sample(dmap),names(dmap)); d$doy<-sh[as.character(d$day)]; st(d) })
+  tibble(response=v, detections=sum(y), note="modelled", edf_doy=s["s(doy)","edf"], p_doy=s["s(doy)","p-value"], edf_dist=s["s(log_dist)","edf"], p_dist=s["s(log_dist)","p-value"],
+         dev_expl=summary(f)$dev.expl, p_doy_wholeday=(sum(null>=as.numeric(obs))+1)/(NP+1),
+         kindex_doy=k.check(f)["s(doy)","k-index"], kp_doy=k.check(f)["s(doy)","p-value"]) }
+res <- map_dfr(c("Whiting_16S","Whiting_either","Trisopterus_16S","Trisopterus_either"), fit1)
+# month detection rates for description
+mon <- m %>% group_by(month) %>% summarise(n=n(), whiting_16S=mean(Whiting_16S), trisopterus_either=mean(Trisopterus_either)) %>%
+  mutate(month=factor(month, levels=c("April","May","June","July","August","September","October","November"))) %>% arrange(month)
+print(res); print(mon)
+write_csv(res, "output/checks/C8_prey_whiting_trisopterus_GAM.csv"); write_csv(mon, "output/checks/C8_prey_whiting_trisopterus_by_month.csv")
+})
+```
+
+## 11. MAIN ANALYSIS: combined community model (n = 92)
+
+PERMANOVA with day of year, day of year², log10 distance to shore and encounter group; pairwise tests; dispersion; seasonal and encounter-group indicators.
+
+```{r s11}
+local({
+# 15_combined_main.R -- combined model (season + distance + encounter group) as the MAIN analysis (n = 92)
+# --- data and PERMANOVA engine (from Section 3) ---
+# =============================================================================
+# 06_sensitivity.R  -  robustness checks
+#   A. permutation structure: free vs whole-day vs within-day; term order
+#   B. dispersion (betadisper) for season, encounter group, feeding
+#   C. season vs sampling location: distance by season, no seals, + encounter
+#      group, no Oct-Nov, common area, one sample per day
+#   D. sprat dominance: richness vs depth / sprat share; alternative ASV
+#      filters (from raw ASV tables); sprat removed
+#   E. marker comparison at matched sequencing depth; genus-harmonised units
+#   F. single-species encounters; feeding with predator identity
+# Outputs: output/sensitivity/*.csv, figures FigS4-S6
+# =============================================================================
+suppressPackageStartupMessages({
+  library(readr); library(readxl); library(dplyr); library(tidyr); library(tibble); library(purrr)
+  library(vegan); library(ggplot2); library(patchwork)
+})
+set.seed(20241221)
+OUT <- "output"; SEN <- file.path(OUT, "sensitivity"); FIG <- file.path(OUT, "figures")
+dir.create(SEN, showWarnings = FALSE)
+NPERM <- 999
+theme_set(theme_classic(base_size = 15) + theme(plot.background = element_rect(fill = "transparent", colour = NA),
+  panel.background = element_rect(fill = "transparent", colour = NA), legend.background = element_rect(fill = "transparent", colour = NA),
+  strip.background = element_blank(), strip.text = element_text(face = "bold"), plot.tag = element_text(face = "bold")))
+month_levels <- c("April","May","June","July","August","September","October","November")
+
+# ---- data (as in 03_analyses.R) ----------------------------------------------
+dist <- read_csv("input/distance_to_shore.csv", show_col_types = FALSE) %>% select(sample, dist_shore_m)
+meta <- read_csv(file.path(OUT, "samples.csv"), show_col_types = FALSE) %>%
+  left_join(dist, by = "sample") %>%
+  mutate(day = factor(date), month = factor(month, levels = month_levels),
+         batchA = grepl("^A", PCR_batch), doy_c = doy - mean(doy), doy_c2 = doy_c^2,
+         log_dist = log10(pmax(dist_shore_m, 10)),
+         season = factor(case_when(month %in% c("April","May") ~ "Spring",
+                                   month %in% c("June","July","August") ~ "Summer", TRUE ~ "Autumn"),
+                         levels = c("Spring","Summer","Autumn")))
+read_mat <- function(f) read_csv(file.path(OUT, f), show_col_types = FALSE) %>% column_to_rownames("taxon") %>% as.matrix()
+r16 <- read_mat("reads_16S.csv"); r12 <- read_mat("reads_12S.csv")
+pa16 <- (r16 > 0) * 1
+m16 <- meta[match(colnames(pa16), meta$sample), ]
+occ <- rowMeans(pa16); common10 <- names(occ)[occ >= .10]
+
+# ---- PERMANOVA engine with custom permutation schemes -------------------------
+# pseudo-F for a block of terms given covariates; Jaccard on presence/absence
+gower <- function(D) { A <- -0.5 * as.matrix(D)^2; n <- nrow(A); J <- diag(n) - 1/n; J %*% A %*% J }
+ss_hat <- function(G, X) { q <- qr(X); Q <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]; sum((t(Q) %*% G) * t(Q)) }
+perm_free   <- function(d, vars) { i <- sample(nrow(d)); d[vars] <- d[i, vars]; d }
+perm_day    <- function(d, vars) {             # whole sampling days swapped (variables constant within a day)
+  bl <- levels(droplevels(d$day)); mp <- setNames(sample(bl), bl)
+  src <- match(mp[as.character(d$day)], as.character(d$day)); d[vars] <- d[src, vars]; d }
+perm_within <- function(d, vars) {             # shuffled among samples of the same day
+  i <- seq_len(nrow(d)); for (g in split(i, droplevels(d$day))) if (length(g) > 1) i[g] <- g[sample.int(length(g))]
+  d[vars] <- d[i, vars]; d }
+pf_test <- function(Y, d, cov, test, scheme = perm_free, vars = NULL, nperm = NPERM) {
+  k <- rowSums(Y) > 0; Y <- Y[k, , drop = FALSE]; d <- d[k, , drop = FALSE] %>% droplevels()
+  G <- gower(vegdist(Y, "jaccard", binary = TRUE)); sst <- sum(diag(G)); n <- nrow(Y)
+  Xr <- model.matrix(as.formula(paste("~", cov)), d)
+  ssr <- ss_hat(G, Xr)
+  fstat <- function(dd) { Xf <- model.matrix(as.formula(paste("~", cov, "+", test)), dd)
+    ssf <- ss_hat(G, Xf); dft <- qr(Xf)$rank - qr(Xr)$rank
+    c(F = ((ssf - ssr) / dft) / ((sst - ssf) / (n - qr(Xf)$rank)), R2 = (ssf - ssr) / sst, df = dft) }
+  obs <- fstat(d)
+  if (is.null(vars)) vars <- all.vars(as.formula(paste("~", test)))
+  pf <- replicate(nperm, fstat(scheme(d, vars))["F"])
+  tibble(n = n, days = nlevels(d$day), df = obs[["df"]], R2 = obs[["R2"]], F = obs[["F"]],
+         p = (1 + sum(pf >= obs[["F"]])) / (nperm + 1)) }
+Yof <- function(d, taxa = common10, P = pa16) t(P[taxa, d$sample, drop = FALSE])
+COV0 <- "1"; DOY <- "doy_c + doy_c2"
+
+res <- list(); addr <- function(section, check, data, scheme, out, term) {
+  res[[length(res) + 1]] <<- bind_cols(tibble(section = section, check = check, data = data, permutation = scheme, term = term), out) }
+
+suppressPackageStartupMessages(library(mgcv))
+OUTC <- file.path(OUT, "combined"); dir.create(OUTC, showWarnings = FALSE)
+d3 <- m16 %>% filter(encounter_group != "Other") %>% droplevels()
+d3$encounter_group <- factor(d3$encounter_group, levels = c("Minke present","Common dolphin only","Grey seal","None recorded"))
+Y <- Yof(d3); cat("n =", nrow(d3), " days =", nlevels(droplevels(d3$day)), " taxa =", ncol(Y), "\n")
+RUN_A <- !file.exists(file.path(OUTC,'M3_dispersion.csv'))
+if (RUN_A) {
+# ---- A. PERMANOVA: each term conditional on the others ----
+GRP <- "encounter_group"; DIST <- "log_dist"
+tab <- bind_rows(
+  pf_test(Y, d3, paste(DIST, "+", GRP), DOY, perm_day, c("doy_c","doy_c2")) %>% mutate(term = "Day of year (DOY + DOY2)", permutation = "whole-day"),
+  pf_test(Y, d3, paste(DIST, "+", GRP), DOY, perm_free, c("doy_c","doy_c2")) %>% mutate(term = "Day of year (DOY + DOY2)", permutation = "free"),
+  pf_test(Y, d3, paste(DOY, "+", GRP), DIST, perm_free) %>% mutate(term = "Distance to shore (log10)", permutation = "free"),
+  pf_test(Y, d3, paste(DOY, "+", GRP), DIST, perm_within) %>% mutate(term = "Distance to shore (log10)", permutation = "within-day"),
+  pf_test(Y, d3, paste(DOY, "+", DIST), GRP, perm_free) %>% mutate(term = "Encounter group", permutation = "free"),
+  pf_test(Y, d3, paste(DOY, "+", DIST), GRP, perm_within) %>% mutate(term = "Encounter group", permutation = "within-day"))
+G <- gower(vegdist(Y, "jaccard", binary = TRUE)); full <- ss_hat(G, model.matrix(~ doy_c + doy_c2 + log_dist + encounter_group, d3)) - ss_hat(G, model.matrix(~1, d3))
+tab <- bind_rows(tab, tibble(term = "Full model", R2 = full / sum(diag(G)), n = nrow(d3)))
+print(tab); write_csv(tab, file.path(OUTC, "M1_PERMANOVA_combined_terms.csv"))
+# pairwise encounter groups (same covariates), within-day permutation, BH
+gl <- levels(d3$encounter_group)
+pw <- map_dfr(combn(gl, 2, simplify = FALSE), function(g) { dd <- droplevels(filter(d3, encounter_group %in% g))
+  bind_rows(pf_test(Yof(dd), dd, paste(DOY, "+", DIST), GRP, perm_free) %>% mutate(permutation = "free"),
+            pf_test(Yof(dd), dd, paste(DOY, "+", DIST), GRP, perm_within) %>% mutate(permutation = "within-day")) %>%
+    mutate(group1 = g[1], group2 = g[2], .before = 1) }) %>% group_by(permutation) %>% mutate(p_BH = p.adjust(p, "BH")) %>% ungroup()
+print(pw); write_csv(pw, file.path(OUTC, "M2_pairwise_encounter_groups.csv"))
+# ---- B. dispersion and richness by month ----
+D <- vegdist(Y, "jaccard", binary = TRUE)
+bdm <- betadisper(D, d3$month); pbm <- permutest(bdm, permutations = NPERM)
+rich <- d3 %>% mutate(rich = rowSums(Y[d3$sample, , drop = FALSE] > 0), rich_all = colSums(pa16[, d3$sample] > 0)) %>%
+  group_by(month) %>% summarise(n = n(), median_taxa_all = median(rich_all), mean_dist_to_centroid = NA_real_, .groups = "drop")
+rich$mean_dist_to_centroid <- as.numeric(tapply(bdm$distances, bdm$group, mean)[as.character(rich$month)])
+disp <- tibble(test = "PERMDISP by month", F = pbm$tab$F[1], p = pbm$tab$`Pr(>F)`[1])
+bdg <- betadisper(D, d3$encounter_group); pbg <- permutest(bdg, permutations = NPERM)
+disp <- bind_rows(disp, tibble(test = "PERMDISP by encounter group", F = pbg$tab$F[1], p = pbg$tab$`Pr(>F)`[1]))
+print(disp); print(rich); write_csv(disp, file.path(OUTC, "M3_dispersion.csv")); write_csv(rich, file.path(OUTC, "M3_richness_dispersion_by_month.csv"))
+}
+indval <- function(Y, g) { G <- levels(g); mu <- sapply(G, function(k) colMeans(Y[g == k, , drop = FALSE]))
+  A <- mu / rowSums(mu); B <- sapply(G, function(k) colMeans(Y[g == k, , drop = FALSE] > 0))
+  iv <- sqrt(A * B); iv[is.nan(iv)] <- 0; iv }
+run_iv <- function(Y, d, g, scheme) { g0 <- droplevels(factor(d[[g]])); o <- indval(Y, g0)
+  stat <- apply(o, 1, max); best <- colnames(o)[apply(o, 1, which.max)]
+  perm <- replicate(NPERM, { dd <- scheme(d, g); apply(indval(Y, factor(dd[[g]], levels = levels(g0))), 1, max) })
+  tibble(taxon = rownames(o), group = best, IndVal = stat, p = (1 + rowSums(perm >= stat)) / (NPERM + 1)) %>%
+    mutate(p_BH = p.adjust(p, "BH")) }
+# ---- C. seasonal indicators on the same 92 samples ----
+ivs <- run_iv(Y, d3, "season", perm_day) %>% rename(p_wholeday = p, p_wholeday_BH = p_BH) %>%
+  left_join(run_iv(Y, d3, "season", perm_free) %>% select(taxon, p_free = p, p_free_BH = p_BH), by = "taxon") %>% arrange(group, desc(IndVal))
+print(ivs %>% filter(p_free_BH < .05 | p_wholeday_BH < .05), n = 50); write_csv(ivs, file.path(OUTC, "M4_indicators_season.csv"))
+ivg <- run_iv(Y, d3, "encounter_group", perm_free) %>% rename(p_free = p, p_free_BH = p_BH) %>%
+  left_join(run_iv(Y, d3, "encounter_group", perm_within) %>% select(taxon, p_within = p, p_within_BH = p_BH), by = "taxon") %>% arrange(group, desc(IndVal))
+print(ivg %>% filter(p_free_BH < .05 | p_within_BH < .05), n = 50); write_csv(ivg, file.path(OUTC, "M5_indicators_encounter_group.csv"))
+cat("DONE_PERMANOVA\n")
+})
+```
+
+## 12. MAIN ANALYSIS: prey GAMs and sprat index with encounter group
+
+```{r s12}
+local({
+# 16_combined_prey.R -- prey GAMs and sprat index on the 92 encounter-group samples with encounter group as covariate
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tibble);library(purrr);library(mgcv)})
+set.seed(20241221); NP <- 499
+dist <- read_csv("input/distance_to_shore.csv",show_col_types=FALSE) %>% select(sample,dist_shore_m)
+rm_ <- function(f) read_csv(f,show_col_types=FALSE)%>%column_to_rownames("taxon")%>%as.matrix()
+r16 <- rm_("output/reads_16S.csv"); r12 <- rm_("output/reads_12S.csv")
+m <- read_csv("output/samples.csv",show_col_types=FALSE) %>% left_join(dist,by="sample") %>% filter(retained_16S, encounter_group!="Other") %>%
+  mutate(log_dist=log10(pmax(dist_shore_m,10)), day=factor(date),
+         grp=factor(encounter_group, levels=c("Minke present","Common dolphin only","Grey seal","None recorded")))
+m <- m[m$sample %in% colnames(r16),]; cat("n =", nrow(m), "\n")
+g16 <- function(pat) as.integer(colSums(r16[grep(pat, rownames(r16)), m$sample, drop=FALSE])>0)
+g12 <- function(pat) { out <- rep(0L,nrow(m)); ok <- m$sample %in% colnames(r12) & m$retained_12S; tx <- grep(pat, rownames(r12))
+  if(length(tx)) out[ok] <- as.integer(colSums(r12[tx, m$sample[ok], drop=FALSE])>0); out }
+m$Sprat <- g16("^Sprattus sprattus$"); m$Herring <- g16("^Clupea harengus$"); m$Sardine <- g16("^Sardina"); m$Sandeels <- g16("^Ammodytidae$")
+m$Scad <- g16("^Trachurus trachurus$"); m$Whiting <- g16("^Merlangius"); m$Trisopterus <- pmax(g16("^Trisopterus"), g12("^Trisopterus"))
+dmap <- tapply(m$doy, m$day, function(x) x[1])
+fit1 <- function(v){ y <- m[[v]]; if(sum(y)<10 || sum(1-y)<10) return(tibble(prey=v, n=nrow(m), detections=sum(y), note="not modelled (<10 detections or non-detections)"))
+  f <- gam(as.formula(paste0(v," ~ s(doy,k=5)+s(log_dist,k=4)+grp+s(day,bs='re')")), family=binomial, data=m, method="REML")
+  s <- summary(f)$s.table; pg <- anova(f)$pTerms.table["grp","p-value"]
+  st <- function(d){ d$y<-d[[v]]; 2*(logLik(gam(y~s(doy,k=5)+s(log_dist,k=4)+grp,family=binomial,data=d,method="ML"))-logLik(gam(y~s(log_dist,k=4)+grp,family=binomial,data=d,method="ML"))) }
+  obs <- st(m); null <- replicate(NP, { d<-m; sh<-setNames(sample(dmap),names(dmap)); d$doy<-sh[as.character(d$day)]; st(d) })
+  tibble(prey=v, n=nrow(m), detections=sum(y), note="modelled", edf_doy=s["s(doy)","edf"], p_doy=s["s(doy)","p-value"],
+         edf_dist=s["s(log_dist)","edf"], p_dist=s["s(log_dist)","p-value"], p_group=pg, dev_expl=summary(f)$dev.expl,
+         p_doy_wholeday=(sum(null>=as.numeric(obs))+1)/(NP+1)) }
+res <- map_dfr(c("Sprat","Herring","Sardine","Sandeels","Scad","Whiting","Trisopterus"), fit1) %>%
+  mutate(across(c(p_doy,p_dist,p_group,p_doy_wholeday), ~p.adjust(.x,"BH"), .names="{.col}_BH"))
+print(res, width=250); write_csv(res, "output/combined/M6_prey_GAM_with_group.csv")
+# sprat eDNA index
+prop <- sweep(t(r16), 1, colSums(r16), "/"); idx <- sweep(prop, 2, apply(prop, 2, max), "/")
+m$sprat_index <- pmin(pmax(idx[m$sample,"Sprattus sprattus"],1e-4),1-1e-4)
+gi <- gam(sprat_index ~ s(doy,k=5)+s(log_dist,k=4)+grp+s(day,bs="re"), family=betar(link="logit"), data=m, method="REML")
+si <- bind_rows(as_tibble(summary(gi)$s.table, rownames="term"), tibble(term="encounter group", `p-value`=anova(gi)$pTerms.table["grp","p-value"]))
+print(si); write_csv(si, "output/combined/M7_sprat_index_with_group.csv"); cat("DONE_PREY\n")
+})
+```
+
+## 13. MAIN ANALYSIS: diagnostics and sprat-index sensitivity
+
+```{r s13}
+local({
+# 18_combined_diagnostics.R -- diagnostics for prey GAMs and sprat-index sensitivity on the combined model (n = 92)
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tibble);library(purrr);library(mgcv)})
+set.seed(20241221); NP <- 999
+# --- data set-up (from Section 12) ---
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tibble);library(purrr);library(mgcv)})
+set.seed(20241221); NP <- 499
+dist <- read_csv("input/distance_to_shore.csv",show_col_types=FALSE) %>% select(sample,dist_shore_m)
+rm_ <- function(f) read_csv(f,show_col_types=FALSE)%>%column_to_rownames("taxon")%>%as.matrix()
+r16 <- rm_("output/reads_16S.csv"); r12 <- rm_("output/reads_12S.csv")
+m <- read_csv("output/samples.csv",show_col_types=FALSE) %>% left_join(dist,by="sample") %>% filter(retained_16S, encounter_group!="Other") %>%
+  mutate(log_dist=log10(pmax(dist_shore_m,10)), day=factor(date),
+         grp=factor(encounter_group, levels=c("Minke present","Common dolphin only","Grey seal","None recorded")))
+m <- m[m$sample %in% colnames(r16),]; cat("n =", nrow(m), "\n")
+g16 <- function(pat) as.integer(colSums(r16[grep(pat, rownames(r16)), m$sample, drop=FALSE])>0)
+g12 <- function(pat) { out <- rep(0L,nrow(m)); ok <- m$sample %in% colnames(r12) & m$retained_12S; tx <- grep(pat, rownames(r12))
+  if(length(tx)) out[ok] <- as.integer(colSums(r12[tx, m$sample[ok], drop=FALSE])>0); out }
+m$Sprat <- g16("^Sprattus sprattus$"); m$Herring <- g16("^Clupea harengus$"); m$Sardine <- g16("^Sardina"); m$Sandeels <- g16("^Ammodytidae$")
+m$Scad <- g16("^Trachurus trachurus$"); m$Whiting <- g16("^Merlangius"); m$Trisopterus <- pmax(g16("^Trisopterus"), g12("^Trisopterus"))
+dmap <- tapply(m$doy, m$day, function(x) x[1])
+pit <- function(f, y) { p <- fitted(f); u <- runif(length(y), pbinom(y - 1, 1, p), pbinom(y, 1, p)); suppressWarnings(ks.test(u, "punif")$p.value) }
+diag1 <- function(v) { y <- m[[v]]; if (sum(y) < 10 || sum(1 - y) < 10) return(NULL)
+  f  <- gam(as.formula(paste0(v, " ~ s(doy,k=5)+s(log_dist,k=4)+grp+s(day,bs='re')")), family = binomial, data = m, method = "REML")
+  f0 <- gam(as.formula(paste0(v, " ~ s(doy,k=5)+s(log_dist,k=4)+grp")), family = binomial, data = m, method = "REML")
+  kc <- k.check(f); cc <- concurvity(f0, full = TRUE)
+  tibble(prey = v, kindex_doy = kc["s(doy)", "k-index"], kp_doy = kc["s(doy)", "p-value"], kindex_dist = kc["s(log_dist)", "k-index"], kp_dist = kc["s(log_dist)", "p-value"],
+         concurvity_worst_doy = cc["worst", "s(doy)"], concurvity_worst_dist = cc["worst", "s(log_dist)"], AIC_withRE = AIC(f), AIC_noRE = AIC(f0),
+         p_doy_noRE = summary(f0)$s.table["s(doy)", "p-value"], PIT_KS_p = pit(f, y), converged = f$converged) }
+dg <- map_dfr(c("Herring","Sardine","Sandeels","Scad","Whiting","Trisopterus"), diag1); print(dg, width = 200)
+write_csv(dg, "output/combined/M8_prey_GAM_diagnostics.csv")
+# sprat index sensitivity (n = 92, with encounter group)
+prop <- sweep(t(r16), 1, colSums(r16), "/"); idx <- sweep(prop, 2, apply(prop, 2, max), "/"); raw <- idx[m$sample, "Sprattus sprattus"]
+m$sp_reads <- r16["Sprattus sprattus", m$sample]; m$fish_reads <- colSums(r16[, m$sample]); m$obs <- factor(seq_len(nrow(m)))
+fb <- function(d, eps) { d$y <- pmin(pmax(d$raw, eps), 1 - eps); g <- gam(y ~ s(doy,k=5)+s(log_dist,k=4)+grp+s(day,bs="re"), family = betar(link="logit"), data = d, method = "REML")
+  c(n = nrow(d), p_doy = summary(g)$s.table["s(doy)","p-value"], p_dist = summary(g)$s.table["s(log_dist)","p-value"], p_group = anova(g)$pTerms.table["grp","p-value"]) }
+m$raw <- raw
+sv <- bind_rows(
+  c(treatment = "Beta GAM, values moved to 1e-4 and 1 - 1e-4 (main)", fb(m, 1e-4)),
+  c(treatment = "Beta GAM, values moved to 1e-3 and 1 - 1e-3", fb(m, 1e-3)),
+  c(treatment = "Beta GAM, boundary samples removed", fb(filter(m, raw > 0, raw < 1), 1e-4)))
+gb <- gam(cbind(sp_reads, fish_reads - sp_reads) ~ s(doy,k=5)+s(log_dist,k=4)+grp+s(day,bs="re")+s(obs,bs="re"), family = binomial, data = m, method = "REML")
+sv <- bind_rows(sv, c(treatment = "Binomial GAMM, sprat vs other fish reads (observation-level random effect)", n = nrow(m),
+  p_doy = summary(gb)$s.table["s(doy)","p-value"], p_dist = summary(gb)$s.table["s(log_dist)","p-value"], p_group = anova(gb)$pTerms.table["grp","p-value"]))
+m$y <- pmin(pmax(m$raw, 1e-4), 1 - 1e-4)
+st <- function(d) 2 * (logLik(gam(y ~ s(doy,k=5)+s(log_dist,k=4)+grp, family = betar(), data = d, method = "ML")) - logLik(gam(y ~ s(log_dist,k=4)+grp, family = betar(), data = d, method = "ML")))
+obs <- st(m); null <- replicate(NP, { d <- m; sh <- setNames(sample(dmap), names(dmap)); d$doy <- sh[as.character(d$day)]; st(d) })
+sv <- bind_rows(sv, c(treatment = "Beta GAM without day random effect, whole-day permutation", n = nrow(m), p_doy = (sum(null >= as.numeric(obs)) + 1) / (NP + 1)))
+sv <- sv %>% mutate(n_at_0 = sum(raw == 0), n_at_1 = sum(raw == 1)); print(sv, width = 200)
+write_csv(sv, "output/combined/M9_sprat_index_sensitivity.csv"); cat("DONE\n")
+})
+```
+
+## 14. Read-share correlation between markers
+
+```{r s14}
+local({
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tibble);library(tidyr)})
+rm_ <- function(f) read_csv(f,show_col_types=FALSE)%>%column_to_rownames("taxon")%>%as.matrix()
+r12<-rm_("output/reads_12S.csv"); r16<-rm_("output/reads_16S.csv"); m<-read_csv("output/samples.csv",show_col_types=FALSE)
+both<-m$sample[m$retained_both]
+# harmonise clupeids: 16S sprat+herring -> Clupea/Sprattus
+cl<-intersect(c("Sprattus sprattus","Clupea harengus"),rownames(r16)); r16h<-rbind(r16[setdiff(rownames(r16),cl),],`Clupea/Sprattus`=colSums(r16[cl,]))
+p12<-sweep(r12[,both],2,colSums(r12[,both]),"/"); p16<-sweep(r16h[,both],2,colSums(r16h[,both]),"/")
+tx<-intersect(rownames(p12),rownames(p16))
+L<-expand_grid(taxon=tx,sample=both)%>%mutate(c12=r12[cbind(taxon,sample)],c16=r16h[cbind(taxon,sample)],s12=p12[cbind(taxon,sample)],s16=p16[cbind(taxon,sample)])%>%filter(c12>0,c16>0)
+cat("pairs",nrow(L),"taxa",n_distinct(L$taxon),"samples",n_distinct(L$sample),"\n")
+ct<-cor.test(L$s12,L$s16,method="spearman",exact=FALSE); cr<-cor.test(L$c12,L$c16,method="spearman",exact=FALSE)
+cat("share rho",ct$estimate,ct$p.value," raw rho",cr$estimate,cr$p.value,"\n")
+L2<-filter(L,taxon!="Clupea/Sprattus"); c2<-cor.test(L2$s12,L2$s16,method="spearman",exact=FALSE); cat("no clupeid rho",c2$estimate,c2$p.value,nrow(L2),"\n")
+pt<-L%>%group_by(taxon)%>%filter(n()>=8)%>%summarise(n=n(),rho=cor(s12,s16,method="spearman"),p=cor.test(s12,s16,method="spearman",exact=FALSE)$p.value)%>%arrange(-n); print(pt,n=30)
+# within-sample: per sample rank correlation of shares among shared taxa
+ws<-L%>%group_by(sample)%>%filter(n()>=4)%>%summarise(rho=cor(s12,s16,method="spearman")); cat("within-sample median rho",median(ws$rho,na.rm=T),"n samples",nrow(ws),"\n")
+write_csv(L,"output/checks/C7_read_share_12S_vs_16S_pairs.csv"); write_csv(pt,"output/checks/C7_read_share_correlation_by_taxon.csv")
+pa16<-(r16>0)*1; ret<-m$sample[m$retained_16S]
+for(t in grep("Merlangius|Trisopterus|Gadidae|Pollachius|Trachurus",rownames(r16),value=T)) cat(t, sum(pa16[t,ret]),"\n")
+})
+```
+
+## 15. Marine mammal detections with a relative threshold
+
+```{r s15}
+local({
+# 20_mammal_RRA.R -- marine mammal detections with a relative threshold (>= 10 reads and >= 0.1% of vertebrate reads)
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tibble);library(tidyr)})
+rm_ <- function(f) read_csv(f, show_col_types = FALSE) %>% column_to_rownames("taxon") %>% as.matrix()
+m <- read_csv("output/samples.csv", show_col_types = FALSE); mam <- rm_("output/marine_mammal_reads_12S.csv")
+vert <- m$fish_reads_12S[match(colnames(mam), m$sample)] + colSums(mam)        # fish (after blank subtraction) + mammal reads
+det <- as_tibble(mam, rownames = "species") %>% pivot_longer(-species, names_to = "sample", values_to = "reads") %>%
+  mutate(rra_vert = reads / vert[match(sample, colnames(mam))]) %>% filter(reads >= 10) %>%
+  left_join(select(m, sample, mega = megafauna, ret12 = retained_12S), by = "sample") %>% arrange(species, desc(reads))
+cat("detections >= 10 reads:", nrow(det), " | also >= 0.1% vertebrate reads:", sum(det$rra_vert >= 0.001), "\n")
+dir.create("output/checks", showWarnings = FALSE); write_csv(det, "output/checks/C9_mammal_detections_RRA.csv")
+})
+```
+
+## 16. Final main figures
+
+Fig 1 (sampling effort and map), Fig 2 (prey), Fig 3 (sprat index), Fig 4 (seasonal indicators), bipartite network and fish calendar, on the combined model. 600 dpi, transparent background, in `output/figures/final/`.
+
+```{r s16}
+local({
+# 17_final_figures.R -- final main figures on the combined model (n = 92): transparent background, 600 dpi
+suppressPackageStartupMessages({library(readr);library(dplyr);library(tidyr);library(tibble);library(purrr)
+  library(ggplot2);library(patchwork);library(mgcv);library(mapdata)})
+set.seed(20241221)
+FIN <- "output/figures/final"; dir.create(FIN, showWarnings = FALSE)
+TR <- element_rect(fill = "transparent", colour = NA)
+theme_set(theme_classic(base_size = 15) + theme(plot.background = TR, panel.background = TR, legend.background = TR, legend.box.background = TR,
+  strip.background = element_blank(), strip.text = element_text(face = "bold"), plot.tag = element_text(face = "bold")))
+sv <- function(p, f, w, h) ggsave(file.path(FIN, f), p, width = w, height = h, dpi = 600, bg = "transparent")
+month_levels <- c("April","May","June","July","August","September","October","November")
+common_names <- c("Sprattus sprattus"="sprat","Clupea harengus"="Atlantic herring","Sardina pilchardus"="sardine","Ammodytidae"="sandeels",
+  "Trachurus trachurus"="Atlantic horse mackerel","Micromesistius poutassou"="blue whiting","Pollachius pollachius"="pollack",
+  "Ciliata mustela"="fivebeard rockling","Anguilla anguilla"="European eel","Labrus bergylta"="ballan wrasse","Lipophrys pholis"="shanny",
+  "Parablennius gattorugine"="tompot blenny","Taurulus bubalis"="sea scorpion","Ctenolabrus rupestris"="goldsinny wrasse","Conger conger"="European conger",
+  "Scomber scombrus"="Atlantic mackerel","Merlangius merlangus"="whiting","Lophius piscatorius"="anglerfish","Belone belone"="garfish",
+  "Callionymus lyra"="common dragonet","Chelidonichthys cuculus"="red gurnard","Dicentrarchus labrax"="European seabass",
+  "Gaidropsarus mediterraneus"="shore rockling","Gobius niger"="black goby","Hippoglossoides"="long rough dab","Limanda limanda"="common dab",
+  "Liparis montagui"="Montagu's seasnail","Microstomus kitt"="lemon sole","Parablennius ruber"="Portuguese blenny","Pholis gunnellus"="butterfish",
+  "Pleuronectidae"="righteye flounders","Solea solea"="common sole","Symphodus"="wrasses","Trisopterus"="Trisopterus spp.")
+lab_taxon <- function(t) ifelse(t %in% names(common_names), paste0(t, " (", common_names[t], ")"), t)
+grp_lv  <- c("Minke present","Common dolphin only","Grey seal","None recorded")
+grp_lab <- c("Minke present"="Minke present","Common dolphin only"="Common dolphin","Grey seal"="Grey seal","None recorded"="No megafauna recorded")
+grp_cols <- c("Minke present"="#3B528B","Common dolphin only"="#21908C","None recorded"="grey55","Grey seal"="#5DC863")
+
+dist <- read_csv("input/distance_to_shore.csv", show_col_types = FALSE) %>% select(sample, dist_shore_m)
+meta <- read_csv("output/samples.csv", show_col_types = FALSE) %>% left_join(dist, by = "sample") %>%
+  mutate(month = factor(month, levels = month_levels), log_dist = log10(pmax(dist_shore_m, 10)), day = factor(date))
+rm_ <- function(f) read_csv(f, show_col_types = FALSE) %>% column_to_rownames("taxon") %>% as.matrix()
+r16 <- rm_("output/reads_16S.csv"); r12 <- rm_("output/reads_12S.csv"); pa <- (r16 > 0) * 1
+common <- names(which(rowMeans(pa) >= 0.10))
+m <- meta %>% filter(sample %in% colnames(r16), encounter_group %in% grp_lv) %>% mutate(grp = factor(encounter_group, levels = grp_lv))
+cat("n =", nrow(m), "\n")
+
+# ================= Fig 1: sampling effort + map =================
+mm <- meta %>% mutate(mf = trimws(ifelse(is.na(megafauna), "", megafauna)),
+  category = case_when(mf == "" ~ "No megafauna recorded", grepl(",", mf) ~ "Mixed sightings", mf == "Mw" ~ "Minke whale",
+                       mf == "Cd" ~ "Common dolphin", mf == "Gs" ~ "Grey seal", TRUE ~ "Other megafauna"),
+  category = factor(category, levels = c("Minke whale","Common dolphin","Grey seal","Mixed sightings","Other megafauna","No megafauna recorded")))
+lab <- mm %>% group_by(month) %>% summarise(n = n(), d = n_distinct(date), .groups = "drop") %>% mutate(txt = paste0(d, ifelse(d == 1, " day", " days")))
+pA <- ggplot(mm, aes(month, fill = category)) + geom_bar(width = .75) +
+  geom_text(data = lab, aes(month, n, label = txt), inherit.aes = FALSE, vjust = -.4, size = 3.6) +
+  scale_fill_viridis_d(name = NULL, option = "D", end = .95) + scale_x_discrete(labels = substr(month_levels, 1, 3), drop = FALSE) +
+  scale_y_continuous(expand = expansion(mult = c(0, .08))) + labs(x = NULL, y = "Water samples") +
+  theme(legend.position = "bottom") + guides(fill = guide_legend(ncol = 2))
+land  <- read_csv("input/map_land.csv", show_col_types = FALSE)
+bands <- read_csv("input/map_dist_bands.csv", show_col_types = FALSE) %>%
+  mutate(band = factor(ifelse(dist_m >= 1000, paste0(dist_m / 1000, " km"), paste0(dist_m, " m")), levels = c("500 m","1 km","2 km","5 km")))
+xl <- c(-9.64, -9.20); yl <- c(51.23, 51.50)
+pB <- ggplot() + geom_path(data = bands, aes(lon, lat, group = id, linetype = band), colour = "grey45", linewidth = .3) +
+  geom_polygon(data = land, aes(lon, lat, group = id), fill = "grey85", colour = "grey55", linewidth = .2) +
+  geom_point(data = meta, aes(lon, lat, fill = as.numeric(month)), shape = 21, size = 2.8, colour = "black", stroke = .25) +
+  scale_fill_viridis_c(name = NULL, breaks = 1:8, labels = substr(month_levels, 1, 3)) +
+  scale_linetype_manual(values = c("500 m"="dotted","1 km"="dashed","2 km"="longdash","5 km"="solid"), name = "Distance\nto shore") +
+  coord_quickmap(xlim = xl, ylim = yl, expand = FALSE) +
+  annotate("text", x = -9.39, y = 51.495, label = "Baltimore", size = 4.3, fontface = "italic", vjust = 1) +
+  labs(x = "Longitude", y = "Latitude") + theme(panel.border = element_rect(fill = NA, colour = "black"), legend.key.height = unit(1, "cm"))
+ire <- map_data("worldHires", region = c("Ireland", "UK"))
+pI <- ggplot() + geom_polygon(data = ire, aes(long, lat, group = group), fill = "grey80", colour = "grey50", linewidth = .1) +
+  annotate("rect", xmin = xl[1], xmax = xl[2], ymin = yl[1], ymax = yl[2], fill = NA, colour = "#7B2D8E", linewidth = .8) +
+  coord_quickmap(xlim = c(-10.7, -5.4), ylim = c(51.3, 55.5)) + theme_void() +
+  theme(panel.background = element_rect(fill = "transparent", colour = "grey30"), plot.background = TR)
+fig1 <- ((pA + labs(tag = "a)")) | (pB + labs(tag = "b)") + inset_element(pI, left = .005, bottom = .005, right = .27, top = .42, align_to = "panel"))) +
+  plot_layout(widths = c(1, 1.05))
+sv(fig1, "Fig1_sampling_effort_map.png", 12, 6)
+
+# ================= prey GAMs (combined model) =================
+g16 <- function(pat) as.integer(colSums(r16[grep(pat, rownames(r16)), m$sample, drop = FALSE]) > 0)
+g12 <- function(pat) { out <- rep(0L, nrow(m)); ok <- m$sample %in% colnames(r12) & m$retained_12S; tx <- grep(pat, rownames(r12))
+  if (length(tx)) out[ok] <- as.integer(colSums(r12[tx, m$sample[ok], drop = FALSE]) > 0); out }
+prey <- c(Sprat="^Sprattus sprattus$", Herring="^Clupea harengus$", Sardine="^Sardina", Sandeels="^Ammodytidae$", Scad="^Trachurus trachurus$", Whiting="^Merlangius")
+for (p in names(prey)) m[[p]] <- g16(prey[[p]]); m$Trisopterus <- pmax(g16("^Trisopterus"), g12("^Trisopterus"))
+prey_names <- c(Sprat="Sprat", Herring="Atlantic herring", Sardine="Sardine", Sandeels="Sandeels", Scad="Atlantic horse mackerel", Whiting="Whiting", Trisopterus="Trisopterus spp.")
+res <- read_csv("output/combined/M6_prey_GAM_with_group.csv", show_col_types = FALSE)
+avg_pred <- function(f, nd0, inv) {   # predictions averaged over encounter groups (link scale), random day effect excluded
+  Xs <- lapply(grp_lv, function(g) predict(f, mutate(nd0, grp = factor(g, levels = grp_lv)), type = "lpmatrix", exclude = "s(day)"))
+  X <- Reduce(`+`, Xs) / length(Xs); fit <- as.numeric(X %*% coef(f)); se <- sqrt(rowSums((X %*% vcov(f)) * X))
+  mutate(nd0, fit = inv(fit), lo = inv(fit - 1.96 * se), hi = inv(fit + 1.96 * se)) }
+nd0 <- tibble(doy = seq(min(m$doy), max(m$doy)), log_dist = median(m$log_dist), day = m$day[1])
+plot_prey <- c("Herring","Sardine","Sandeels","Scad","Whiting","Trisopterus")
+pred <- map_dfr(plot_prey, function(p) { r <- filter(res, prey == p)
+  if (r$note != "modelled" || r$dev_expl > .99) return(NULL)
+  f <- gam(as.formula(paste0(p, " ~ s(doy,k=5)+s(log_dist,k=4)+grp+s(day,bs='re')")), family = binomial, data = m, method = "REML")
+  avg_pred(f, nd0, plogis) %>% mutate(prey = p) })
+strip <- res %>% filter(prey %in% plot_prey) %>% mutate(lab = ifelse(dev_expl > .99, paste0(prey_names[prey], "\n(", detections, " detections; not modeled)"),
+  sprintf("%s\nGAM p = %.2f; day-permutation p = %.2f", prey_names[prey], p_doy_BH, p_doy_wholeday_BH)))
+strip_lab <- setNames(strip$lab, strip$prey)
+obs <- m %>% select(sample, doy, all_of(plot_prey)) %>% pivot_longer(-c(sample, doy), names_to = "prey")
+prey_cols <- c(Herring="#3E4A89", Sardine="#26828E", Sandeels="#35B779", Scad="#8FD744", Whiting="#31688E", Trisopterus="#B4DE2C")
+fig2 <- ggplot(pred, aes(doy, fit, colour = prey, fill = prey)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = .2, colour = NA) + geom_line(linewidth = 1.1) +
+  geom_jitter(data = obs, aes(doy, value, colour = prey), inherit.aes = FALSE, height = .03, width = 0, size = 1.1, alpha = .5) +
+  scale_colour_manual(values = prey_cols, guide = "none") + scale_fill_manual(values = prey_cols, guide = "none") +
+  facet_wrap(~ factor(prey, levels = plot_prey), labeller = as_labeller(strip_lab), ncol = 3) +
+  labs(x = "Day of year 2024", y = "Probability of detection (16S)")
+sv(fig2, "Fig2_prey_occurrence.png", 12, 7.5)
+
+# ================= Fig 3: sprat eDNA index =================
+prop <- sweep(t(r16), 1, colSums(r16), "/"); idx <- sweep(prop, 2, apply(prop, 2, max), "/")
+m$sprat_index <- idx[m$sample, "Sprattus sprattus"]; ms <- mutate(m, sprat_index = pmin(pmax(sprat_index, 1e-4), 1 - 1e-4))
+gi <- gam(sprat_index ~ s(doy,k=5)+s(log_dist,k=4)+grp+s(day,bs="re"), family = betar(link = "logit"), data = ms, method = "REML")
+pi <- avg_pred(gi, nd0, plogis)
+fig3 <- ggplot(m, aes(doy, sprat_index)) + geom_ribbon(data = pi, aes(doy, ymin = lo, ymax = hi), inherit.aes = FALSE, fill = "#440154", alpha = .15) +
+  geom_point(aes(fill = month), shape = 21, colour = "grey20", stroke = .3, size = 2.6, alpha = .9) +
+  geom_line(data = pi, aes(doy, fit), colour = "#440154", linewidth = 1.3) + scale_fill_viridis_d(name = "Month", drop = TRUE) +
+  labs(x = "Day of year 2024", y = "Sprat eDNA index (16S)")
+sv(fig3, "Fig3_sprat_eDNA_index.png", 8, 5.5)
+
+# ================= Fig 4: seasonal indicators =================
+iv <- read_csv("output/combined/M4_indicators_season.csv", show_col_types = FALSE) %>% filter(p_free_BH < .05) %>%
+  mutate(robust = ifelse(p_wholeday_BH < .05, "Significant with whole-day permutation", "Significant with free permutation only"),
+         group = factor(recode(group, Spring = "Spring (Apr-May)", Summer = "Summer (Jun-Aug)", Autumn = "Autumn (Sep-Nov)"),
+                        levels = c("Spring (Apr-May)","Summer (Jun-Aug)","Autumn (Sep-Nov)")),
+         lab = reorder(lab_taxon(taxon), IndVal))
+fig4 <- ggplot(iv, aes(IndVal, lab, colour = group, shape = robust)) + geom_point(size = 3.4, stroke = 1.2) +
+  facet_grid(group ~ ., scales = "free_y", space = "free_y") + scale_colour_viridis_d(end = .85, guide = "none") +
+  scale_shape_manual(values = c("Significant with whole-day permutation" = 16, "Significant with free permutation only" = 1), name = NULL) +
+  labs(x = "Indicator value (IndVal.g)", y = NULL) + theme(legend.position = "bottom", strip.text.y = element_text(angle = 0), axis.text.y = element_text(face = "italic"))
+sv(fig4, "Fig4_seasonal_indicators.png", 10, 6)
+
+# ================= Network =================
+edges <- as_tibble(t(pa[common, m$sample]), rownames = "sample") %>% mutate(group = m$encounter_group) %>%
+  pivot_longer(-c(sample, group), names_to = "taxon", values_to = "det") %>% group_by(group, taxon) %>% summarise(freq = mean(det), .groups = "drop")
+write_csv(edges, file.path(FIN, "Network_detection_by_encounter_group.csv"))
+ivg <- read_csv("output/combined/M5_indicators_encounter_group.csv", show_col_types = FALSE)
+seal_ind <- ivg %>% filter(group == "Grey seal", p_free_BH < .05) %>% pull(taxon)
+prey_taxa <- c("Sprattus sprattus","Clupea harengus","Sardina pilchardus","Ammodytidae","Trachurus trachurus","Merlangius merlangus", grep("^Trisopterus", common, value = TRUE))
+net_lv <- c("Minke present","Common dolphin only","None recorded","Grey seal")
+fish_ord <- edges %>% group_by(taxon) %>% summarise(overall = mean(freq), seal_bias = freq[group == "Grey seal"] - mean(freq[group != "Grey seal"]), .groups = "drop") %>%
+  arrange(seal_bias) %>% mutate(y = rev(seq(0, 1, length.out = n())),
+  type = factor(case_when(taxon %in% seal_ind & taxon %in% prey_taxa ~ "Potential prey and grey seal indicator",
+                          taxon %in% seal_ind ~ "Grey seal indicator (IndVal.g, BH p < 0.05)", taxon %in% prey_taxa ~ "Potential prey group", TRUE ~ "Other fish"),
+                levels = c("Potential prey group","Potential prey and grey seal indicator","Grey seal indicator (IndVal.g, BH p < 0.05)","Other fish")))
+grp_pos <- tibble(group = net_lv, gy = c(.88, .62, .38, .12), n = as.integer(table(factor(m$encounter_group, levels = net_lv))))
+E <- edges %>% filter(freq >= .30) %>% left_join(grp_pos, by = "group") %>% left_join(fish_ord[, c("taxon","y")], by = "taxon")
+net <- ggplot() +
+  geom_segment(data = E, aes(x = 0, y = gy, xend = 1, yend = y, linewidth = freq, colour = group, alpha = freq)) +
+  geom_point(data = grp_pos, aes(0, gy, colour = group, size = n)) +
+  geom_text(data = grp_pos, aes(-0.06, gy, label = paste0(grp_lab[group], "\n(n = ", n, ")")), hjust = 1, size = 7, lineheight = .9) +
+  geom_point(data = fish_ord, aes(1, y, fill = type, size = overall * 40), shape = 21, colour = "grey20") +
+  geom_text(data = fish_ord, aes(1.06, y, label = lab_taxon(taxon), fontface = ifelse(type == "Other fish", "italic", "bold.italic")), hjust = 0, size = 5.6) +
+  scale_linewidth(range = c(.3, 3.2), name = "Samples with\ndetection", labels = scales::label_percent()) +
+  scale_alpha(range = c(.25, .85), guide = "none") +
+  scale_colour_manual(values = grp_cols, breaks = net_lv, labels = grp_lab[net_lv], name = "Encounter group\n(node and line color)") +
+  scale_fill_manual(values = c("Potential prey group"="#FDE725","Potential prey and grey seal indicator"="#B8DE29",
+                               "Grey seal indicator (IndVal.g, BH p < 0.05)"="#5DC863","Other fish"="#FFFFFF"), name = "Fish taxa", drop = FALSE) +
+  scale_size_area(max_size = 14, guide = "none") +
+  coord_cartesian(xlim = c(-0.75, 2.15), ylim = c(-0.03, 1.03), clip = "off") +
+  theme_void(base_size = 21) + theme(plot.background = TR, panel.background = TR, legend.background = TR, legend.box.background = TR,
+    legend.position = "bottom", legend.box = "horizontal", legend.box.just = "top", legend.spacing.x = unit(.3, "cm"),
+    legend.box.spacing = unit(1, "cm"), legend.margin = margin(0, 70, 0, 70), plot.margin = margin(10, 10, 30, 10)) +
+  guides(colour = guide_legend(override.aes = list(linewidth = 2.5, alpha = 1), order = 1, ncol = 1, title.position = "top", byrow = TRUE),
+         fill = guide_legend(override.aes = list(size = 6), order = 2, ncol = 1, title.position = "top", byrow = TRUE),
+         linewidth = guide_legend(order = 3, ncol = 1, title.position = "top", byrow = TRUE))
+sv(net, "Fig_encounter_fish_network.png", 17, 16)
+
+# ================= Fish calendar (92 samples) =================
+mon_lv <- c("Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct-Nov")
+m$mon <- factor(ifelse(m$month %in% c("October", "November"), "Oct-Nov", substr(m$month, 1, 3)), levels = mon_lv)
+n_mon <- table(m$mon)
+
+det <- as_tibble(t(pa[common, m$sample]), rownames = "sample") %>% mutate(mon = m$mon) %>%
+  pivot_longer(-c(sample, mon), names_to = "taxon", values_to = "det") %>%
+  group_by(taxon, mon) %>% summarise(freq = mean(det), .groups = "drop")
+# order taxa by detection-weighted mean month (timing of peak occurrence)
+ord <- det %>% group_by(taxon) %>% summarise(centre = sum(as.integer(mon) * freq) / sum(freq), .groups = "drop") %>% arrange(desc(centre))
+ind_s <- read_csv("output/combined/M4_indicators_season.csv", show_col_types = FALSE) %>% filter(p_free_BH < 0.05) %>% transmute(taxon, season_ind = sub(" \\(.*", "", group))
+det <- det %>% left_join(ind_s, by = "taxon") %>%
+  mutate(lab = lab_taxon(taxon), lab = factor(lab, levels = lab_taxon(ord$taxon)), prey = taxon %in% prey_taxa)
+ylabs <- levels(det$lab); is_prey <- ord$taxon %in% prey_taxa
+marks <- det %>% distinct(lab, season_ind) %>% filter(!is.na(season_ind))
+
+hb <- ggplot(det, aes(mon, lab, fill = freq)) + geom_tile(colour = "#FFFFFF", linewidth = .6) +
+  geom_text(data = marks, aes(x = length(mon_lv) + .75, y = lab, label = season_ind,
+                              colour = season_ind), inherit.aes = FALSE, hjust = 0, size = 4.6, fontface = "bold") +
+  scale_fill_viridis_c(name = "Samples with\ndetection", labels = scales::label_percent(), limits = c(0, 1)) +
+  scale_colour_manual(values = c(Spring = "#2A788E", Autumn = "#7A0403", Summer = "grey40"), guide = "none") +
+  scale_x_discrete(labels = paste0(mon_lv, "\n(n = ", as.integer(n_mon), ")"), expand = c(0, 0)) +
+  coord_cartesian(clip = "off") +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.y = element_text(face = ifelse(is_prey, "bold.italic", "italic"), size = 12.5),
+        axis.line = element_blank(), axis.ticks = element_blank(), plot.margin = margin(5, 75, 5, 5),
+        legend.position = "bottom", legend.key.width = unit(1.6, "cm"))
+
+enc <- tibble(mon = m$mon, Minke = m$sighted_Mw, `Common dolphin` = m$sighted_Cd, `Grey seal` = m$sighted_Gs) %>%
+  pivot_longer(-mon, names_to = "species", values_to = "seen") %>% group_by(mon, species) %>%
+  summarise(prop = mean(seen), n = sum(seen), .groups = "drop") %>%
+  mutate(species = factor(species, levels = c("Grey seal", "Common dolphin", "Minke")))
+ha <- ggplot(enc, aes(mon, species)) +
+  geom_point(aes(size = prop, colour = species), alpha = .9) +
+  geom_text(aes(label = ifelse(n > 0, n, "")), size = 4, colour = "#FFFFFF", fontface = "bold") +
+  scale_size_area(max_size = 15, name = "Samples with\nsighting", labels = scales::label_percent(), breaks = c(.25, .5, .75)) +
+  scale_colour_manual(values = c(Minke = "#3B528B", `Common dolphin` = "#21908C", `Grey seal` = "#5DC863"), guide = "none") +
+  scale_x_discrete(expand = c(0, .5)) + labs(x = NULL, y = NULL) +
+  theme(axis.text.x = element_blank(), axis.ticks = element_blank(), axis.line = element_blank(),
+        plot.margin = margin(5, 75, 0, 5))
+
+fig_cal <- (ha / hb) + plot_layout(heights = c(1, 7.5)) + plot_annotation(tag_levels = "a", tag_suffix = ")")
+sv(fig_cal, "Fig_fish_calendar.png", 12.5, 13)
+cat("DONE\n")
+})
+```

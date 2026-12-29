@@ -1,0 +1,630 @@
+marker,ASV,assignment_BLAST,accepted_taxon,action,family,class,comparison_unit,potential_prey_group,total_reads,reads_in_PCR_controls,samples_detected_after_filter,assignment_MitoFish_Mitohelper
+12S,b68f65a31a69fb168c1e27439a4456e2,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),215275,3,64,Clupea pallasii
+12S,1842ad4fe6d78bfb2ebef2f196c495b7,Pollachius pollachius,Pollachius pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,79412,0,19,Pollachius pollachius
+12S,d978d535d03dbe218a85883e4e3ad44c,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,65015,0,10,Solea solea
+12S,b0f9b6d3006e49d43983b6f4d5ae15d6,Zeugopterus norvegicus,Zeugopterus norvegicus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,57787,0,2,Zeugopterus norvegicus
+12S,79c5bf8e719046b98ea4b9639d500374,Scomber scombrus,Scomber scombrus,kept,Scombridae,Actinopteri,Scomber,Atlantic mackerel (not modelled),25407,0,15,Scomber scombrus
+12S,b6a8a5db2b042b3e0eecd3273f4fe2e3,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,23819,0,24,Sardina pilchardus
+12S,c841de1bd2a6be24065ffb28819fb574,Hyperoplus immaculatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,20525,0,16,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,22da166df8db0f7a5c8d0aaf09cd8832,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,17022,0,24,Labrus bergylta
+12S,a61110f84b26a0c85e689b1ba7d2cf03,Micromesistius poutassou,Micromesistius poutassou,kept,Gadidae,Actinopteri,Micromesistius,NA,14444,0,11,Micromesistius poutassou
+12S,3471ef534ebe10b307925e8bb67c8f1a,Microstomus kitt,Microstomus kitt,kept,Pleuronectidae,Actinopteri,Microstomus,NA,13358,0,12,Microstomus kitt
+12S,1e646e70fecffb34dc28c644c3e111c9,Ammodytes marinus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,12659,0,15,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,01857ff50fc7841564d6e696a229bf58,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,12429,0,13,Lipophrys pholis
+12S,969e50da75ec4b7cec42dad8d94a2e74,Ctenolabrus rupestris,Ctenolabrus rupestris,kept,Labridae,Actinopteri,Ctenolabrus,NA,10798,0,13,Ctenolabrus rupestris
+12S,4dcc93dc5a8e155d798e374ba89ae317,Chelidonichthys cuculus,Chelidonichthys cuculus,kept,Triglidae,Actinopteri,Chelidonichthys,NA,10032,0,12,d__Eukaryota; p__Chordata; c__Actinopteri; o__Perciformes; f__Triglidae; g__Chelidonichthys
+12S,3778cadb7f1b2ac06ddb50ccde3cdf24,Ciliata septentrionalis,Ciliata septentrionalis,kept,Lotidae,Actinopteri,Ciliata,NA,8450,0,15,Ciliata septentrionalis
+12S,1b7278eea35362c7b291b09060f89f8b,Ammodytes japonicus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,8158,0,12,Ammodytes personatus
+12S,32bc2ac660471353e54d8431629ce9ba,Symphodus melops,Symphodus,collapsed to genus to match the melanocercus calls,Labridae,Actinopteri,Symphodus,NA,7739,0,10,Symphodus melops
+12S,cb066c7d976d5e805dd7909203ab1318,Anguilla anguilla,Anguilla anguilla,kept,Anguillidae,Actinopteri,Anguilla,NA,7184,0,6,Anguilla anguilla
+12S,f7e3adbeff07c41ffad9206ea68e8840,Clupea pallasii,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),7131,0,15,Clupea pallasii
+12S,e17d651045498346cad454315d86304a,Trachurus trachurus,Trachurus trachurus,kept,Carangidae,Actinopteri,Trachurus,Atlantic horse mackerel,5923,0,13,Trachurus trachurus
+12S,19f50c6542d4fd8fb8529c37439254b3,Lophius piscatorius,Lophius piscatorius,kept,Lophiidae,Actinopteri,Lophius,NA,5915,0,8,d__Eukaryota; p__Chordata; c__Actinopteri; o__Lophiiformes; f__Lophiidae; g__Lophius
+12S,852e37ecfa2b3985d66117af128b8063,Clupea harengus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),5899,0,16,Clupea harengus
+12S,b32461b3383e26644adc3a484baad7c3,Ammodytes tobianus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,5812,0,10,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,ffdfdabf23078ed773c8228d90e7c5a3,Dicentrarchus labrax,Dicentrarchus labrax,kept,Moronidae,Actinopteri,Dicentrarchus,NA,4706,0,3,Dicentrarchus labrax
+12S,e06579de407e6fd6fad7e02d0057903c,Scomberesox saurus,Scomberesox saurus,kept,Belonidae,Actinopteri,Scomberesox,NA,3714,0,4,Scomberesox saurus
+12S,3ce74a2b31698ce8b2d838514c71b7f3,Melanogrammus aeglefinus,Melanogrammus aeglefinus,kept,Gadidae,Actinopteri,Melanogrammus,NA,3679,0,6,Merlangius merlangus
+12S,a2fe2d7e1bfb057c1854ad52332ebdea,Mola mola,Mola mola,kept,Molidae,Actinopteri,Mola,NA,3615,0,6,Mola mola
+12S,8c06fab922154efde30523a136af9d38,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),3576,0,2,Clupea pallasii
+12S,05fb9f9e7b4e1d7597209de9a6d444fe,Cetorhinus maximus,Cetorhinus maximus,kept,Alopiidae,Chondrichthyes,Cetorhinus,NA,3435,0,4,Cetorhinus maximus
+12S,b6cc9d886cb83c551cdf236a1c2879c1,Trisopterus minutus,Trisopterus minutus,kept,Gadidae,Actinopteri,Trisopterus,NA,3278,0,11,Trisopterus minutus
+12S,1288e575851a70a44bd80e74f01473c0,Taurulus bubalis,Taurulus bubalis,kept,Cottidae,Actinopteri,Taurulus,NA,2999,0,11,Taurulus bubalis
+12S,bd3efe9501cb89c6b4fad132a5f02f7e,Conger conger,Conger conger,kept,Congridae,Actinopteri,Conger,NA,2960,0,11,Conger conger
+12S,b844653b4a78e7a44cb2d86824376d2b,Coryphoblennius galerita,Coryphoblennius galerita,kept,Blenniidae,Actinopteri,Coryphoblennius,NA,2945,0,7,Coryphoblennius galerita
+12S,6b94670ad03d804280f4b3bd2788b66c,Ciliata mustela,Ciliata mustela,kept,Lotidae,Actinopteri,Ciliata,NA,2769,0,6,Ciliata mustela
+12S,2a710e68a60b375a53a1720d3fe6a9b7,Platichthys stellatus,Platichthys,"collapsed: Pacific species name, local congener P. flesus",Pleuronectidae,Actinopteri,Platichthys,NA,2717,0,2,d__Eukaryota; p__Chordata; c__Actinopteri; o__Pleuronectiformes; f__Pleuronectidae; g__Platichthys
+12S,221f3ac6fb6932569b13669ba9795cf6,Capros aper,Capros aper,kept,Caproidae,Actinopteri,Capros,NA,2665,0,4,Capros aper
+12S,4dc68cb2a8be0bf09022e35ee1356773,Clupea pallasii,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),2448,0,3,Clupea pallasii
+12S,45f5c135f39081448176a1454d1754ed,Liparis montagui,Liparis montagui,kept,Liparidae,Actinopteri,Liparis,NA,2302,0,6,d__Eukaryota; p__Chordata; c__Actinopteri; o__Perciformes; f__Liparidae; g__Liparis
+12S,6dac2b71b836a26f3289c2395b2091ae,Clupea pallasii,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),2177,0,8,Clupea pallasii
+12S,92892ef64508fc8d8fda4fb0da0fc137,Belone belone,Belone belone,kept,Belonidae,Actinopteri,Belone,NA,1998,0,7,Belone belone
+12S,f85735d9c5cf404c73cee168809d063b,Ctenolabrus rupestris,Ctenolabrus rupestris,kept,Labridae,Actinopteri,Ctenolabrus,NA,1943,0,5,Ctenolabrus rupestris
+12S,ae420ad7e0ccfef656b60aaaebd978ed,Gasterosteus aculeatus,Gasterosteus aculeatus,kept,Gasterosteidae,Actinopteri,Gasterosteus,NA,1924,0,1,Gasterosteus aculeatus
+12S,95bea70c4655a4ad6d3954dabaa0998e,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,1905,0,3,Labrus bergylta
+12S,0a17aecbfaa5fa993afd2d1449374e3b,Syngnathus acus,Syngnathus acus,kept,Syngnathidae,Actinopteri,Syngnathus,NA,1882,0,4,Syngnathus acus
+12S,44343ddbb865ffe55520eff1e723b4bb,Callionymus lyra,Callionymus lyra,kept,Callionymidae,Actinopteri,Callionymus,NA,1780,0,10,Callionymus lyra
+12S,fc1650404c69ce3147ddb29f51b1fc4a,Symphodus melanocercus,Symphodus,collapsed: Mediterranean species name,Labridae,Actinopteri,Symphodus,NA,1727,0,3,Centrolabrus exoletus
+12S,b488a799cb78c275db3b62e0fa04e354,Gasterosteus aculeatus,Gasterosteus aculeatus,kept,Gasterosteidae,Actinopteri,Gasterosteus,NA,1722,0,2,Gasterosteus aculeatus
+12S,ba0e84ddffd2525e3e058f4d6ad70bcc,Chelon ramada,Chelon ramada,kept,Mugilidae,Actinopteri,Chelon,NA,1594,0,3,Chelon ramada
+12S,224f20fe1f8d9a5213f89567f580c263,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),1549,0,6,Clupea pallasii
+12S,2a6bb440b96d22d06be9a50cb96cc472,Atherina boyeri,Atherina,collapsed: congeners not separated,Atherinidae,Actinopteri,Atherina,NA,1313,0,3,d__Eukaryota; p__Chordata; c__Actinopteri; o__Atheriniformes; f__Atherinidae; g__Atherina
+12S,7a108302887ff9053f7d5905fe9b2bdb,Merluccius merluccius,Merluccius merluccius,kept,Merlucciidae,Actinopteri,Merluccius,NA,1303,0,2,Merluccius merluccius
+12S,e57d79cfeaea5723f284b6091b6c4a36,Salmo trutta,Salmo trutta,kept,Salmonidae,Actinopteri,Salmo,NA,1297,0,4,d__Eukaryota; p__Chordata; c__Actinopteri; o__Salmoniformes; f__Salmonidae; g__Salmo
+12S,6787f1fcfd4b173fd2f4d4432659dee5,Ammodytes marinus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,1296,0,3,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,4bbf70f92186ed3ea61b94abb6ed0a9e,Scomber scombrus,Scomber scombrus,kept,Scombridae,Actinopteri,Scomber,Atlantic mackerel (not modelled),1273,0,2,Scomber scombrus
+12S,f5fb3cadf99c00edefc384cec5ba8628,Parablennius gattorugine,Parablennius gattorugine,kept,Blenniidae,Actinopteri,Parablennius,NA,1146,0,4,Unassigned
+12S,d637bfeeab1511103fca23676a3bad80,Parablennius gattorugine,Parablennius gattorugine,kept,Blenniidae,Actinopteri,Parablennius,NA,1132,0,8,Parablennius gattorugine
+12S,06a906affbc5a1682dc417805a3a793e,Limanda limanda,Limanda limanda,kept,Pleuronectidae,Actinopteri,Limanda,NA,1074,0,3,Limanda aspera
+12S,9f1fa8f74c203db6b8dda6ff33796fb1,Micrenophrys lilljeborgii,Micrenophrys lilljeborgii,kept,Cottidae,Actinopteri,Micrenophrys,NA,1063,0,4,Micrenophrys lilljeborgii
+12S,8377854474338cf60b17f3172f6e33e4,Pollachius virens,Pollachius virens,kept,Gadidae,Actinopteri,Pollachius,NA,1062,0,3,Pollachius virens
+12S,2a32c133251e3a94c835b0d3f5d1eb4e,Pholis gunnellus,Pholis gunnellus,kept,Pholidae,Actinopteri,Pholis,NA,1016,0,3,Pholis gunnellus
+12S,21b76d2070952e8f60567ccce52c9655,Clupea pallasii,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),1005,0,2,Clupea pallasii
+12S,01ad4ad654c18038444b28fed03ff8ae,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),1002,0,3,d__Eukaryota; p__Chordata; c__Actinopteri; o__Clupeiformes; f__Clupeidae; g__Clupea
+12S,dd545b2cbb58d472dc9e804a5b5df5c3,Dicentrarchus labrax,Dicentrarchus labrax,kept,Moronidae,Actinopteri,Dicentrarchus,NA,1001,0,5,Dicentrarchus labrax
+12S,9fa4a3cc9620c5559cf174a0db461d0b,Lepidorhombus whiffiagonis,Lepidorhombus whiffiagonis,kept,Scophthalmidae,Actinopteri,Lepidorhombus,NA,989,0,1,Lepidorhombus whiffiagonis
+12S,fc4aa16810635452d278a21b350bbc5a,Salmo salar,Salmo salar,kept,Salmonidae,Actinopteri,Salmo,NA,988,0,1,Salmo salar
+12S,6fc29774878289fe8fa98fb3a0da66bf,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),954,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Clupeiformes; f__Clupeidae; g__Clupea
+12S,1d7287b04a1c80ed5fee7233d3502572,Gobius niger,Gobius niger,kept,Gobiidae,Actinopteri,Gobius,NA,949,0,4,Gobius niger
+12S,2ad43fc02ef28eee8ba457c2c4e6875d,Microstomus kitt,Microstomus kitt,kept,Pleuronectidae,Actinopteri,Microstomus,NA,910,0,1,Microstomus kitt
+12S,6d7fc6e07a6ca756038f07254b08f21a,Gobius paganellus,Gobius paganellus,kept,Gobiidae,Actinopteri,Gobius,NA,903,0,2,Gobius paganellus
+12S,9a67a6f60586a009d8539ce4487a2c0f,Mullus surmuletus,Mullus surmuletus,kept,Mullidae,Actinopteri,Mullus,NA,777,0,1,Mullus surmuletus
+12S,0eca61cd93f1a68dc25c53521236fdd9,Apletodon dentatus,Apletodon dentatus,kept,Gobiesocidae,Actinopteri,Apletodon,NA,754,0,1,Apletodon dentatus
+12S,24e4a103de5a2b157c8ad2bb337977e2,Microchirus variegatus,Microchirus variegatus,kept,Soleidae,Actinopteri,Microchirus,NA,744,0,2,Microchirus variegatus
+12S,3cdac362f82074bbb48404ffd7bcaa58,Hippoglossoides elassodon,Hippoglossoides,"collapsed: Pacific species name, NE Atlantic congener H. platessoides",Pleuronectidae,Actinopteri,Hippoglossoides,NA,654,0,3,d__Eukaryota; p__Chordata; c__Actinopteri; o__Pleuronectiformes; f__Pleuronectidae; g__Hippoglossoides
+12S,cc5de1240d6aec211bdc0ba4bb567a1c,Clupea harengus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),652,0,3,Clupea harengus
+12S,04cea1c88ef5ecdad6ca8ae825e3322f,Phycis blennoides,Phycis blennoides,kept,Phycidae,Actinopteri,Phycis,NA,606,0,2,d__Eukaryota; p__Chordata; c__Actinopteri; o__Gadiformes; f__Phycidae; g__Phycis
+12S,576d45cb4950b46de8c876efd554dc51,Pomatoschistus minutus,Pomatoschistus minutus,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,600,0,1,Pomatoschistus minutus
+12S,2394aa16dda7753841fbc4fa2e2cead8,Ciliata septentrionalis,Ciliata septentrionalis,kept,Lotidae,Actinopteri,Ciliata,NA,546,0,1,Ciliata septentrionalis
+12S,6a94e5927116ecd62ae1ab0caba84947,Raniceps raninus,Raniceps raninus,kept,Gadidae,Actinopteri,Raniceps,NA,505,0,5,Raniceps raninus
+12S,276847fc618045af5ab140a4bd2f00d3,Echiodon drummondii,Echiodon drummondii,kept,Carapidae,Actinopteri,Echiodon,NA,457,0,1,Echiodon drummondii
+12S,093cbb97253cb6ed3ff426ac2bcaa5cb,Gadus morhua,Gadus morhua,kept,Gadidae,Actinopteri,Gadus,NA,455,0,1,Gadus morhua
+12S,67ab93326f4d02a99ff7520acbab0351,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),442,0,1,Clupea pallasii
+12S,be9e0b4caa3eb3711633461cdb60174a,Oncorhynchus mykiss,removed,"dropped: rainbow trout, aquaculture/food contamination",Salmonidae,Actinopteri,NA,NA,434,0,0,Oncorhynchus mykiss
+12S,bf0716044f0c0be85735b0ac90b17861,Clupea harengus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),429,0,2,Clupea harengus
+12S,2d6f016c70103deba4c20afc9828b463,Clupea pallasii,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),425,0,1,Clupea pallasii
+12S,45819a245d128525f4f7cc1a025d8320,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),413,0,1,Clupea pallasii
+12S,691861b51e29ea8654fbeaa0dd01e57c,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),411,0,1,Sprattus sprattus
+12S,cd0f7729a31a2972c58a16dd45e1bc36,Coryphoblennius galerita,Coryphoblennius galerita,kept,Blenniidae,Actinopteri,Coryphoblennius,NA,399,0,1,Coryphoblennius galerita
+12S,7213d384eb696dbf6b1229db30b3b7c6,Spinachia spinachia,Spinachia spinachia,kept,Gasterosteidae,Actinopteri,Spinachia,NA,398,0,1,Spinachia spinachia
+12S,109e8f25808b4e3187ad1d07b38ae7ef,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),396,0,3,Clupea pallasii
+12S,9fc34484903a54de6e3f531098f828c1,Pomatoschistus pictus,Pomatoschistus pictus,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,378,0,1,Pomatoschistus pictus
+12S,814d54304cbf19e404ede07840a38789,Zeugopterus punctatus,Zeugopterus punctatus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,374,0,3,Zeugopterus punctatus
+12S,99d58d0b98a6bbd274cc8fd4f845e9f7,Labrus mixtus,Labrus mixtus,kept,Labridae,Actinopteri,Labrus,NA,373,0,1,Labrus mixtus
+12S,552ac26cf4d135cf90d940e9616cb873,Capros aper,Capros aper,kept,Caproidae,Actinopteri,Capros,NA,368,0,1,Capros aper
+12S,e87ae650f1c4c266ba5027f5850135f8,Melanogrammus aeglefinus,Melanogrammus aeglefinus,kept,Gadidae,Actinopteri,Melanogrammus,NA,367,0,2,Melanogrammus aeglefinus
+12S,2df02d4373b31365cd5fb2ac65a71227,Hippoglossoides elassodon,Hippoglossoides,"collapsed: Pacific species name, NE Atlantic congener H. platessoides",Pleuronectidae,Actinopteri,Hippoglossoides,NA,361,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Pleuronectiformes; f__Pleuronectidae; g__Hippoglossoides
+12S,1bfa5d833043aece172f08815f48e8de,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),357,0,1,Clupea pallasii
+12S,bfd5b9ba4864793511a59f93d4033b4a,Ciliata septentrionalis,Ciliata septentrionalis,kept,Lotidae,Actinopteri,Ciliata,NA,353,0,1,Ciliata septentrionalis
+12S,c8b2e0909abfdf1a685309c257f62dcf,Pleuronectes platessa,Pleuronectes platessa,kept,Pleuronectidae,Actinopteri,Pleuronectes,NA,342,0,1,Pleuronectes platessa
+12S,b4cbcc4a29cbad5fd179de0b37995d16,Phoxinus phoxinus,Phoxinus phoxinus,kept,Leuciscidae,Actinopteri,Phoxinus,NA,342,0,1,Phoxinus phoxinus
+12S,42b9c39089d149ac01b552a94ae26d73,Micrenophrys lilljeborgii,Micrenophrys lilljeborgii,kept,Cottidae,Actinopteri,Micrenophrys,NA,337,0,1,Micrenophrys lilljeborgii
+12S,4ea8cd5ca0cc0652493bacbe78cd7d53,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),330,0,1,Clupea pallasii
+12S,28d917d62db6857c6c1e885ce983ab2b,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),329,0,1,Clupea pallasii
+12S,d724be15fef8d03a4054a935d412bd6d,Ammodytidae,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,326,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,eeea49bfbb496701e1e8f195e48c412f,Symphodus melops,Symphodus,collapsed to genus to match the melanocercus calls,Labridae,Actinopteri,Symphodus,NA,324,0,1,Symphodus melops
+12S,1fbabd16df992ba4c0cd9b6b1deee080,Taurulus bubalis,Taurulus bubalis,kept,Cottidae,Actinopteri,Taurulus,NA,314,0,1,Taurulus bubalis
+12S,a17a272dd0a822262eefe16d7942d65d,Callionymus reticulatus,Callionymus reticulatus,kept,Callionymidae,Actinopteri,Callionymus,NA,289,0,1,Callionymus reticulatus
+12S,db9fbe094542df0b6fca48acd6d6a6bb,Dicentrarchus labrax,Dicentrarchus labrax,kept,Moronidae,Actinopteri,Dicentrarchus,NA,275,0,1,Dicentrarchus labrax
+12S,d2f1bf6e6801f5d573afa5fff361dc49,Molva molva,Molva molva,kept,Lotidae,Actinopteri,Molva,NA,273,0,1,Molva molva
+12S,a9c0627b1887c77703f8ad466d2cd806,Microchirus variegatus,Microchirus variegatus,kept,Soleidae,Actinopteri,Microchirus,NA,271,0,1,Microchirus variegatus
+12S,caad44c27f30ad64daef34e2501856d6,Ammodytes marinus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,266,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,38075d97ee54b1bf0b5c9f9c803dedbb,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),260,0,1,Clupea pallasii
+12S,aedd3c9a04278cbe76f67908aee635a8,Scomber scombrus,Scomber scombrus,kept,Scombridae,Actinopteri,Scomber,Atlantic mackerel (not modelled),252,0,1,Scomber scombrus
+12S,45e18bacf5fdad89b3a7e7e9750b2d24,Gymnammodytes semisquamatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,243,0,1,Gymnammodytes semisquamatus
+12S,e81ca73d5ea21762e13bcd35a231b0d5,Scyliorhinus stellaris,Scyliorhinus stellaris,kept,Scyliorhinidae,Chondrichthyes,Scyliorhinus,NA,236,0,2,Scyliorhinus stellaris
+12S,59c42b66f87a6ddf57af23d75c15de64,Mola mola,Mola mola,kept,Molidae,Actinopteri,Mola,NA,235,0,1,Mola mola
+12S,d05171477a56f6905c13c7aaf303a6bd,Glyptocephalus cynoglossus,Glyptocephalus cynoglossus,kept,Pleuronectidae,Actinopteri,Glyptocephalus,NA,228,0,1,Glyptocephalus cynoglossus
+12S,21e53d6db820d730cfdd45efbec4b93c,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),220,0,1,Clupea pallasii
+12S,799c7fdf352b575026258bca4016a095,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),212,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Clupeiformes; f__Clupeidae; g__Clupea
+12S,2bc9ba09c82679e4e9de8d7b2e59016b,Taurulus bubalis,Taurulus bubalis,kept,Cottidae,Actinopteri,Taurulus,NA,202,0,1,Taurulus bubalis
+12S,09c93f158078f9921ea5347ec7c01d8a,Ciliata septentrionalis,Ciliata septentrionalis,kept,Lotidae,Actinopteri,Ciliata,NA,196,0,1,Ciliata septentrionalis
+12S,caf9d75ddd3e7d5af63af0c3c0ed9011,Microstomus kitt,Microstomus kitt,kept,Pleuronectidae,Actinopteri,Microstomus,NA,195,0,1,Microstomus kitt
+12S,3dbd3aee1a0f36be6eee910c2c61202b,Hyperoplus immaculatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,180,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,3e23e28c0cbd3c3cb84dcc9005c0151c,Ammodytes marinus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,170,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,54a34a92f563455dbc0668d7d63622ea,Ammodytes marinus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,165,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,1a0391b11a685b786c5fcc3b79a8db93,Ctenolabrus rupestris,Ctenolabrus rupestris,kept,Labridae,Actinopteri,Ctenolabrus,NA,163,0,1,Ctenolabrus rupestris
+12S,4d8cae203b70a4f53bdf99a784825081,Zeus faber,Zeus faber,kept,Zeidae,Actinopteri,Zeus,NA,161,0,1,Zeus faber
+12S,d797867502d7844c72355dca17d9aabf,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),161,0,1,Clupea pallasii
+12S,a209fa5066b1b1eab6a16cb496b7be5b,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),159,0,1,Clupea pallasii
+12S,a4fc7041e952c6d71f1f8a4cd706415f,Clupea harengus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),159,0,1,Clupea pallasii
+12S,dc97c07174a5aedffa47928d18ff2be8,Clupea harengus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),158,0,1,Unassigned
+12S,adbd099ad7eb0bfa17d685303400fd41,Micromesistius poutassou,Micromesistius poutassou,kept,Gadidae,Actinopteri,Micromesistius,NA,158,0,1,Micromesistius poutassou
+12S,3b08986079d6648eb8be144d7ea0597f,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,157,0,1,Sardina pilchardus
+12S,6baaf0c2b208e7777d3d0d6acd25641f,Ciliata septentrionalis,Ciliata septentrionalis,kept,Lotidae,Actinopteri,Ciliata,NA,153,0,1,Ciliata septentrionalis
+12S,d5d6de1141cccfa738d04b4c5680e5a6,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,153,0,1,Sardina pilchardus
+12S,0852f215ce356e657455d264595a261c,Ammodytes marinus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,148,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,bca3123c1a2c8638c71423a6a2e999a4,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),141,0,1,Clupea pallasii
+12S,6e0230f3a63ae29ce7beeebfcfc967a3,Oncorhynchus mykiss,removed,"dropped: rainbow trout, aquaculture/food contamination",Salmonidae,Actinopteri,NA,NA,138,0,0,Oncorhynchus mykiss
+12S,aa32f2743b56bbbfde54f3c68047f4e0,Micromesistius poutassou,Micromesistius poutassou,kept,Gadidae,Actinopteri,Micromesistius,NA,137,0,1,Micromesistius poutassou
+12S,a500822e09313fb06a4a62a793b1b11f,Scyliorhinus canicula,Scyliorhinus canicula,kept,Scyliorhinidae,Chondrichthyes,Scyliorhinus,NA,136,0,3,Scyliorhinus canicula
+12S,f5166825c6e0d4eb6950ef24fc407cf7,Ammodytes japonicus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,133,0,1,Ammodytes personatus
+12S,cc4a8db145326cd3416d147aa2616e34,Hyperoplus immaculatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,130,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,eea2b7353b62bd7ac57e98c757882eac,Pollachius pollachius,Pollachius pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,129,0,1,Pollachius pollachius
+12S,259104cbdff7e3d7b7da350656d3ea57,Hyperoplus immaculatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,126,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,515e996409e74e62f50afa2b5a18c893,Scophthalmus maximus,Scophthalmus maximus,kept,Scophthalmidae,Actinopteri,Scophthalmus,NA,124,0,1,Scophthalmus maximus
+12S,785e9956101ede0e4690abcfb4bccfe4,Spinachia spinachia,Spinachia spinachia,kept,Gasterosteidae,Actinopteri,Spinachia,NA,121,0,1,Spinachia spinachia
+12S,3175f1a68e3905f9c182f9540f014f93,Trisopterus esmarkii,Trisopterus esmarkii,kept,Gadidae,Actinopteri,Trisopterus,NA,120,0,1,Trisopterus esmarkii
+12S,2e810e0deb338f762b79182a7cb6c29d,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,118,0,1,Sardina pilchardus
+12S,3b97a575283a92fe8f749a9a52392dec,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,115,0,1,Solea solea
+12S,cddfcebcb2b2a27073737f2bedba085c,Glyptocephalus cynoglossus,Glyptocephalus cynoglossus,kept,Pleuronectidae,Actinopteri,Glyptocephalus,NA,107,0,1,Glyptocephalus cynoglossus
+12S,5a4d3eeecee15c9c89edf96a266ab77f,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,106,0,1,Sardina pilchardus
+12S,2e99bd1be42b027225ebd0227b104523,Crystallogobius linearis,Crystallogobius linearis,kept,Gobiidae,Actinopteri,Crystallogobius,NA,100,0,3,Crystallogobius linearis
+12S,ae8353258a29c3df118e2b7174450598,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,99,0,1,Sardina pilchardus
+12S,d34bff899565fc4b1fa4f3767cb5ad01,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),95,0,1,Sprattus sprattus
+12S,e702000a1002788d5c0d7ffe49ed6fbc,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),93,0,1,Clupea pallasii
+12S,8346cf149da6cbd269e9bdecd4faf46c,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,91,0,1,Solea solea
+12S,38b2a55868679027e63f75d0ef6de2c4,Ammodytes marinus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,90,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,7c059e6605e3ac2692e1d7dbf859f30c,Clupea harengus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),90,0,1,Clupea harengus
+12S,6d92cbd46e26495cb4ed676246f43b08,Cetorhinus maximus,Cetorhinus maximus,kept,Alopiidae,Chondrichthyes,Cetorhinus,NA,88,0,1,Cetorhinus maximus
+12S,b7ccbe677d8d1313e75d1895c28ab610,Microstomus kitt,Microstomus kitt,kept,Pleuronectidae,Actinopteri,Microstomus,NA,86,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Pleuronectiformes; f__Pleuronectidae; g__Microstomus
+12S,deb151e5e103386e6f3c3120f33f516e,Pollachius pollachius,Pollachius pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,86,0,1,Pollachius pollachius
+12S,a749758000048caa6b1dd87721da8241,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),85,0,1,Clupea pallasii
+12S,3f07469e90d80e9bd0354bfbce1b6e49,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,84,0,1,Solea solea
+12S,17b5dbbe08d3bf06834c263fa94489fd,Ammodytes tobianus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,83,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,81767263a5fb80901454832279dff7ff,Ammodytes marinus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,81,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,fa7a1b639dee3a710fe964dbb7a20ec9,Oreochromis niloticus,removed,"dropped: tilapia, food/lab contamination",Cichlidae,Actinopteri,NA,NA,79,0,0,Oreochromis niloticus
+12S,890e6fdf8d00a12c2ac747eb17e7e9f0,Cetorhinus maximus,Cetorhinus maximus,kept,Alopiidae,Chondrichthyes,Cetorhinus,NA,79,0,1,Cetorhinus maximus
+12S,36a1b59670545b910274c4e6400cb50e,Callionymus reticulatus,Callionymus reticulatus,kept,Callionymidae,Actinopteri,Callionymus,NA,79,0,1,Callionymus reticulatus
+12S,c5fc92a2901852369fbf65dd9bc17ea0,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,79,0,1,Solea solea
+12S,fc50eda085e5657ef16045f59685fddb,Ammodytes tobianus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,78,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,337c18db0efb4d84927911f659113820,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,74,0,1,Solea solea
+12S,0df0a98cacbae439603c275b0e69215e,Lophius piscatorius,Lophius piscatorius,kept,Lophiidae,Actinopteri,Lophius,NA,73,0,1,Lophius piscatorius
+12S,6669402bff51a2c3ddd96d443da18886,Callionymus lyra,Callionymus lyra,kept,Callionymidae,Actinopteri,Callionymus,NA,72,0,1,Callionymus lyra
+12S,591d2f71c3584e769ce8081ae1792225,Mola mola,Mola mola,kept,Molidae,Actinopteri,Mola,NA,69,0,1,Mola mola
+12S,d69f23edeacce1f1ec49801b101396f3,Trachurus trachurus,Trachurus trachurus,kept,Carangidae,Actinopteri,Trachurus,Atlantic horse mackerel,69,0,1,Trachurus trachurus
+12S,cbfc19bb89ee980814fce06fdfc0285e,Clupea pallasii,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),68,0,1,Clupea pallasii
+12S,64085c49b44559ceaeffb9d9d1b9a0a2,Salmo trutta,Salmo trutta,kept,Salmonidae,Actinopteri,Salmo,NA,67,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Salmoniformes; f__Salmonidae; g__Salmo
+12S,901ab7247ac5abbdf262ce79c376eee6,Atherina boyeri,Atherina,collapsed: congeners not separated,Atherinidae,Actinopteri,Atherina,NA,63,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Atheriniformes; f__Atherinidae; g__Atherina
+12S,cff9973c690c45e851445d563d953f68,Ammodytes tobianus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,61,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,78280ac7129f7b506af1682914ecbb4e,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,61,0,1,Solea solea
+12S,e9d4e1030a4db8b153cc54767a31f7bd,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,61,0,1,Labrus bergylta
+12S,96037de56cbf848814b8957b527669eb,Ammodytes japonicus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,60,0,1,Ammodytes personatus
+12S,122341a904ec86cec9d82877cccc7273,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),60,0,1,Clupea pallasii
+12S,e637c8253bf5849d52856a835051ef91,Limanda limanda,Limanda limanda,kept,Pleuronectidae,Actinopteri,Limanda,NA,59,0,1,Limanda aspera
+12S,3e0511505e5d4ba0b8f99de81965c885,Symphodus melanocercus,Symphodus,collapsed: Mediterranean species name,Labridae,Actinopteri,Symphodus,NA,57,0,1,Centrolabrus exoletus
+12S,4fb9db27aab84a25e08ba3cca41d2074,Dicentrarchus labrax,Dicentrarchus labrax,kept,Moronidae,Actinopteri,Dicentrarchus,NA,56,0,1,Dicentrarchus labrax
+12S,d5d1e57f1b24a5e4379b5a2727115d27,Melanogrammus aeglefinus,Melanogrammus aeglefinus,kept,Gadidae,Actinopteri,Melanogrammus,NA,55,0,1,Merlangius merlangus
+12S,6d92f40b97ffdb0bb33d558563f89d3e,Chelon ramada,Chelon ramada,kept,Mugilidae,Actinopteri,Chelon,NA,54,0,1,Chelon ramada
+12S,2c5399387a5fe448e037712c24c3c630,Belonidae,Belonidae,kept,Belonidae,Actinopteri,Belonidae,NA,53,0,1,Scomberesox saurus
+12S,43d15877b0351b5e4f41001a425b34a7,Micromesistius poutassou,Micromesistius poutassou,kept,Gadidae,Actinopteri,Micromesistius,NA,50,0,1,Micromesistius poutassou
+12S,1dc7cef69e6bc3649cebc7d2f4fe2c66,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,48,0,1,Labrus bergylta
+12S,6130095d79f5ecbf17dfb5b31d179cb8,Zeus faber,Zeus faber,kept,Zeidae,Actinopteri,Zeus,NA,48,0,1,Zeus faber
+12S,c95f4bd38c4012e17bd2b8f7c22978b4,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),47,0,1,Clupea pallasii
+12S,13a939e00565f6e1038b062ef7776a12,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,46,0,1,Sardina pilchardus
+12S,feb2bcf872d942c93838dfdfbc2753c4,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),45,0,1,Clupea pallasii
+12S,d900c64e611a675e52c15e25f4c2a585,Lophius budegassa,Lophius budegassa,kept,Lophiidae,Actinopteri,Lophius,NA,45,0,1,Lophius piscatorius
+12S,c28523e474712f0543e745fd44473dd8,Ciliata mustela,Ciliata mustela,kept,Lotidae,Actinopteri,Ciliata,NA,41,0,1,Ciliata mustela
+12S,1a32cce13e200517ba35ef5c160c321a,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),41,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Clupeiformes; f__Clupeidae
+12S,f668799d8da6cc15faced3be0a7b7121,Zeugopterus norvegicus,Zeugopterus norvegicus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,41,0,0,Zeugopterus norvegicus
+12S,1f7a17237e85699c4f66981d5b805d32,Scomber scombrus,Scomber scombrus,kept,Scombridae,Actinopteri,Scomber,Atlantic mackerel (not modelled),39,0,1,Scomber scombrus
+12S,133b2736ac134f2a3d2a3c3c5e6e057f,Dicentrarchus labrax,Dicentrarchus labrax,kept,Moronidae,Actinopteri,Dicentrarchus,NA,38,0,1,Dicentrarchus labrax
+12S,b49d383b0871412d65e8bb7144e7355c,Scomber scombrus,Scomber scombrus,kept,Scombridae,Actinopteri,Scomber,Atlantic mackerel (not modelled),36,0,1,Unassigned
+12S,0042c1b4df7d6c21a17b54d9592d516e,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),36,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Clupeiformes; f__Clupeidae
+12S,06f9101cdc1297f54099c74a984ca036,Lutjanus,removed,"dropped: Indo-Pacific, not plausible",Lutjanidae,Actinopteri,NA,NA,35,0,0,Lutjanus russellii
+12S,e7bc953bb7ab36c2d4ee99c6a2aa475a,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),34,0,1,Clupea pallasii
+12S,5ea946a3f4ce5493174e1b6018a92155,Ammodytes tobianus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,33,0,1,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,e059d2121938db39d974a0dd810a2b34,Zeugopterus norvegicus,Zeugopterus norvegicus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,25,0,0,Zeugopterus norvegicus
+12S,7d6fa3df6370a4c52cf2b713be7c4ede,Micromesistius poutassou,Micromesistius poutassou,kept,Gadidae,Actinopteri,Micromesistius,NA,24,0,1,Micromesistius poutassou
+12S,bf6e3f27dcfd9b6f9da7ef3dc067a0ca,Microstomus kitt,Microstomus kitt,kept,Pleuronectidae,Actinopteri,Microstomus,NA,23,0,1,Microstomus kitt
+12S,7bcda018897ffb9f189080ed54975fac,Pollachius pollachius,Pollachius pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,22,0,1,Pollachius pollachius
+12S,e3c4b017ebbbbd427fdbba1a3c4ec3fa,Callionymus maculatus,Callionymus maculatus,kept,Callionymidae,Actinopteri,Callionymus,NA,18,0,1,Callionymus maculatus
+12S,04f8f96c222862c12b651118e7b3be32,Crystallogobius linearis,Crystallogobius linearis,kept,Gobiidae,Actinopteri,Crystallogobius,NA,17,0,0,Crystallogobius linearis
+12S,c6ae59ce8eddbd89a2d552dccb660d8e,Pollachius pollachius,Pollachius pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,17,0,1,Pollachius pollachius
+12S,eba94f8f99c904f6ff6f430c44d4c601,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,16,0,0,Sardina pilchardus
+12S,c694da47ad1f3edb850414994c28da5e,Symphodus melops,Symphodus,collapsed to genus to match the melanocercus calls,Labridae,Actinopteri,Symphodus,NA,16,0,1,Symphodus melops
+12S,68e419d6f0c8d86b0b8edc9be24f3d9d,Dipturus oxyrinchus,Dipturus oxyrinchus,kept,Rajidae,Chondrichthyes,Dipturus,NA,13,0,1,d__Eukaryota; p__Chordata; c__Chondrichthyes; o__Rajiformes; f__Rajidae; g__Dipturus
+12S,3f14a4100c4ee42f27a30e1e4622ab0f,Hyperoplus immaculatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,7,0,0,d__Eukaryota; p__Chordata; c__Actinopteri; o__Uranoscopiformes; f__Ammodytidae; g__Ammodytes
+12S,c3712f3f723b8db4c9b9a27c5eab849e,Coryphoblennius galerita,Coryphoblennius galerita,kept,Blenniidae,Actinopteri,Coryphoblennius,NA,5,0,0,Unassigned
+12S,cad05e60ac50fc2142878c678326052f,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,4,0,0,Unassigned
+12S,b60b4f13707d6df5cd0e561d04ecc32b,Gobius niger,Gobius niger,kept,Gobiidae,Actinopteri,Gobius,NA,3,0,0,Gobius niger
+12S,83191114d9c8360611177e9f519eb6f2,Clupea,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),3,0,0,Unassigned
+12S,f9af46ccb1f1185c1922f212c6bae290,Ammodytidae,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,2,0,0,Unassigned
+12S,bab3f5dbff852cd515c47f383fd92e43,Ctenolabrus rupestris,Ctenolabrus rupestris,kept,Labridae,Actinopteri,Ctenolabrus,NA,2,0,0,Unassigned
+12S,39640e171ef4520f35fc43136e2427dc,Diplecogaster bimaculata,Diplecogaster bimaculata,kept,Gobiesocidae,Actinopteri,Diplecogaster,NA,0,0,0,Diplecogaster bimaculata
+12S,ce5ef521da337de20170485c31860dd7,Pollachius pollachius,Pollachius pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,0,0,0,Pollachius pollachius
+12S,90a889cf22117c75ef99640f39c0f231,Scomber scombrus,Scomber scombrus,kept,Scombridae,Actinopteri,Scomber,Atlantic mackerel (not modelled),0,0,0,Scomber scombrus
+12S,d1357edb6c55fe630b21d07f06e01093,Trachurus trachurus,Trachurus trachurus,kept,Carangidae,Actinopteri,Trachurus,Atlantic horse mackerel,0,0,0,Trachurus trachurus
+12S,f9968687d6f44dc70bf1aecfb23cde01,Osmerus eperlanus,Osmerus eperlanus,kept,Osmeridae,Actinopteri,Osmerus,NA,0,0,0,d__Eukaryota; p__Chordata; c__Actinopteri; o__Osmeriformes; f__Osmeridae
+12S,e945dba7f71eaa905bceb879c7647cca,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),0,0,0,Clupea pallasii
+12S,96f6cbfbd229f4f78755d5db1c8a45d7,Pomatoschistus,Pomatoschistus,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,0,0,0,Pomatoschistus minutus
+12S,fde296a819cdf6b84cae19dd084b12f6,Sprattus sprattus,Clupea/Sprattus,collapsed: 12S does not separate herring and sprat (16S does),Clupeidae,Actinopteri,Clupea/Sprattus,Sprat/herring (12S),0,0,0,Clupea pallasii
+12S,93dca8cc80c8e51660ba647798eeeeb6,Perca fluviatilis,Perca fluviatilis,kept,Percidae,Actinopteri,Perca,NA,0,0,0,Perca fluviatilis
+12S,801028ff7fb5a3d22e528097e55fd886,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,0,0,0,Sardina pilchardus
+12S,86c2a036fdbb1c35cbe3f010c7e2c3dd,Pomatoschistus microps,Pomatoschistus microps,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,0,0,0,Pomatoschistus microps
+12S,fba2f23b85b81ec7d6c6f543cfc6d6ff,Syngnathus rostellatus,Syngnathus rostellatus,kept,Syngnathidae,Actinopteri,Syngnathus,NA,0,0,0,Syngnathus rostellatus
+12S,e032d286fd1f20800fac2a040437207c,Trachurus trachurus,Trachurus trachurus,kept,Carangidae,Actinopteri,Trachurus,Atlantic horse mackerel,0,0,0,Trachurus trachurus
+12S,d3d3cb47dc34bb150cb7982f167e0a34,Liparis,Liparis,kept,Liparidae,Actinopteri,Liparis,NA,0,0,0,d__Eukaryota; p__Chordata; c__Actinopteri; o__Perciformes; f__Liparidae; g__Liparis
+12S,b3e653a3f013b3ed0a5f0389fb961419,Raja clavata,Raja clavata,kept,Rajidae,Chondrichthyes,Raja,NA,0,0,0,Raja clavata
+16S,7d8f83f3f886b1229c2bc940c3d9a6f1,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1852554,11,95,NA
+16S,e03bb21ca1999f2e36549ef9c3c066ca,Pollachius pollachius,Pollachius pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,334008,0,40,NA
+16S,4bfb219f23ce7637f6601536ac773b96,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,247659,0,12,NA
+16S,3afffe3b853c82c40281b9cdb3c73a73,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,240971,0,34,NA
+16S,b8b84829d6c35fed37f63b1729740e05,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,221398,0,41,NA
+16S,85afe42e326fcc86313e16d64435d8f9,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,145950,0,37,NA
+16S,a4f891b27db92970ebadb4984f5ddb3e,Micromesistius environmental sample,Micromesistius poutassou,renamed: only Micromesistius in region,Gadidae,Actinopteri,Micromesistius,NA,134733,0,25,NA
+16S,8c92ee17eb3e687e7251b556328d692c,Zeugopterus norvegicus,Zeugopterus norvegicus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,126901,0,1,NA
+16S,c1f76cbcd2122b13162ef87a69742826,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,119205,0,26,NA
+16S,5dc0e207414e6bf8da40c67f242c068d,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,117028,0,30,NA
+16S,88512798aa45befda7689363220e15ce,Microstomus kitt,Microstomus kitt,kept,Pleuronectidae,Actinopteri,Microstomus,NA,88209,0,26,NA
+16S,6b9331ec62a97d2bd3090a0a14beef8b,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,87790,0,32,NA
+16S,c79b990cde33a6871baf9815115595f5,Anguilla anguilla,Anguilla anguilla,kept,Anguillidae,Actinopteri,Anguilla,NA,85748,0,16,NA
+16S,6ed9f54def7a19a77980e82dd3165b4b,Trachurus trachurus,Trachurus trachurus,kept,Carangidae,Actinopteri,Trachurus,Atlantic horse mackerel,78030,0,18,NA
+16S,6523afe7de0a2c81bfafb7d322b98737,Conger conger,Conger conger,kept,Congridae,Actinopteri,Conger,NA,77557,0,27,NA
+16S,b8bb883f53374038e7b90863375e6ef2,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,75645,0,33,NA
+16S,3331a3c2026fdb65fed70d88656dc526,Ctenolabrus rupestris,Ctenolabrus rupestris,kept,Labridae,Actinopteri,Ctenolabrus,NA,72987,0,30,NA
+16S,457ef0d1880d8e9198337e77eb6783ce,Callionymus lyra,Callionymus lyra,kept,Callionymidae,Actinopteri,Callionymus,NA,71771,0,25,NA
+16S,a242c9e23bd86416023c7340fc8d22df,Symphodus melops,Symphodus,collapsed to genus to match the melanocercus calls,Labridae,Actinopteri,Symphodus,NA,70713,0,23,NA
+16S,f77fa3c1498ef5a3f118a0e922f68167,Lophius piscatorius,Lophius piscatorius,kept,Lophiidae,Actinopteri,Lophius,NA,51868,0,16,NA
+16S,a0fa36a6b92626f6f9ddb545b1b44f3a,Chelidonichthys cuculus,Chelidonichthys cuculus,kept,Triglidae,Actinopteri,Chelidonichthys,NA,46534,0,15,NA
+16S,a2bf8b1d648046f425df795f96558ad0,Ciliata mustela,Ciliata mustela,kept,Lotidae,Actinopteri,Ciliata,NA,42320,0,21,NA
+16S,efcd9b9cfc647c8ab0092599ac9d1a5d,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,39197,0,22,NA
+16S,ebc78c8d7aceaa52bf5c07d171953236,Chelidonichthys lucerna,Chelidonichthys lucerna,kept,Triglidae,Actinopteri,Chelidonichthys,NA,30134,0,4,NA
+16S,57d24691c0abe98fe94778fa6963f6a8,Gobius niger,Gobius niger,kept,Gobiidae,Actinopteri,Gobius,NA,29253,0,18,NA
+16S,de9c8c5b7d5cfce878978379726cd1e9,Taurulus bubalis,Taurulus bubalis,kept,Cottidae,Actinopteri,Taurulus,NA,25447,0,17,NA
+16S,de98d0ce3daf17b82217cde3a2d11729,Hippoglossoides elassodon,Hippoglossoides,"collapsed: Pacific species name, NE Atlantic congener H. platessoides",Pleuronectidae,Actinopteri,Hippoglossoides,NA,25349,0,13,NA
+16S,ae36b2fa997f968196476aedd51a6c3a,Gaidropsarus mediterraneus,Gaidropsarus mediterraneus,kept,Gaidropsaridae,Actinopteri,Gaidropsarus,NA,24596,0,19,NA
+16S,6d3f80f92a4845be4ae0603d775f2f34,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,23581,0,9,NA
+16S,9447b664092d2300d0711c39fa072734,Gasterosteus aculeatus,Gasterosteus aculeatus,kept,Gasterosteidae,Actinopteri,Gasterosteus,NA,23403,0,3,NA
+16S,ba649463ce4b72470eba80d5cfc75425,Parablennius gattorugine,Parablennius gattorugine,kept,Blenniidae,Actinopteri,Parablennius,NA,20251,0,20,NA
+16S,30a16948eeb4c44da594f8f3138b5dc0,Scomberesox saurus,Scomberesox saurus,kept,Belonidae,Actinopteri,Scomberesox,NA,19609,0,6,NA
+16S,0b732f148940215ca60e9983591ab83b,Liparis montagui,Liparis montagui,kept,Liparidae,Actinopteri,Liparis,NA,19488,0,11,NA
+16S,76e3be55d1f7361ec3c8dfda6ac13793,Dicentrarchus labrax,Dicentrarchus labrax,kept,Moronidae,Actinopteri,Dicentrarchus,NA,19087,0,15,NA
+16S,6007a5c677761784fe2a116131b4e670,Mola mola,Mola mola,kept,Molidae,Actinopteri,Mola,NA,16776,0,5,NA
+16S,35881f3d08da845ed723a19f2cfe27d2,Mugil cephalus,Mugil cephalus,kept,Mugilidae,Actinopteri,Mugil,NA,16346,0,9,NA
+16S,045176ce3293259f2b8c810b633966a1,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,16244,0,8,NA
+16S,f20469abe01cd7ce4577a5199bcdb8df,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,15892,0,4,NA
+16S,b6be17fb0bbdc157df6863c67f9087f8,Salmo trutta,Salmo trutta,kept,Salmonidae,Actinopteri,Salmo,NA,14847,0,6,NA
+16S,6b56adab32ee541c4ad4c651c40f39eb,Pomatoschistus minutus,Pomatoschistus minutus,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,14704,0,4,NA
+16S,fe1e18882eb3a5d8a8c3fb5f0e0d51d8,Gobius paganellus,Gobius paganellus,kept,Gobiidae,Actinopteri,Gobius,NA,14196,0,1,NA
+16S,94029d758a5be1df39c9112f41bffe0f,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,13852,0,10,NA
+16S,ceba650830d15e4ba2b8b0bae183fdd0,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,13616,0,13,NA
+16S,8810b8b95f19a092078bd9a620d00023,Capros aper,Capros aper,kept,Caproidae,Actinopteri,Capros,NA,13463,0,5,NA
+16S,35be23926a2c791eef2c45c896cb2ad1,Belone belone,Belone belone,kept,Belonidae,Actinopteri,Belone,NA,13124,0,11,NA
+16S,8b2ea3e83398f21401974f1d11e0061a,Pholis gunnellus,Pholis gunnellus,kept,Pholidae,Actinopteri,Pholis,NA,13061,0,12,NA
+16S,a97a0c6521228accf0747622962c45ed,Parablennius ruber,Parablennius ruber,kept,Blenniidae,Actinopteri,Parablennius,NA,12896,0,14,NA
+16S,65c3a033463d204f69f9eaac8fd0aae1,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,12877,0,3,NA
+16S,9c3316e2c20dab9f2a2abc34ca95f162,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,12426,0,7,NA
+16S,3c76dcceeef95159b112d1f3a81860b0,Limanda limanda,Limanda limanda,kept,Pleuronectidae,Actinopteri,Limanda,NA,12147,0,12,NA
+16S,2095b08de0d6a65cc3c29a53fabf8842,Kareius bicoloratus x Platichthys stellatus,Platichthys,"collapsed: Pacific hybrid name, likely P. flesus",Pleuronectidae,Actinopteri,Platichthys,NA,11526,0,6,NA
+16S,1be07cbbfeb2612205b6f1126ec2a32f,Salmo salar,Salmo salar,kept,Salmonidae,Actinopteri,Salmo,NA,11244,0,4,NA
+16S,0a21bde7afbd81b8ab4fa4cce150ea00,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,11006,0,7,NA
+16S,db5ce6f0f0ce5c720f70168c602055ac,Pollachius pollachius,Pollachius pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,9818,0,4,NA
+16S,52e8bb1281da2df060a701e2e9b62d0f,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,9455,0,7,NA
+16S,59fb49833efdcc9dc68a47ae34fc5f48,Lepidorhombus whiffiagonis,Lepidorhombus whiffiagonis,kept,Scophthalmidae,Actinopteri,Lepidorhombus,NA,9383,0,2,NA
+16S,d0ca661dacb558e0eba8e93cedff6f05,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,9156,0,6,NA
+16S,02018e69bb526af357ac68f3dc9e3806,Melanogrammus aeglefinus,Melanogrammus aeglefinus,kept,Gadidae,Actinopteri,Melanogrammus,NA,8487,0,7,NA
+16S,706ed599e4bf8bb4c7e2af14977910b5,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,8223,0,10,NA
+16S,8c6388e5b0c5fcfe3e46d085047351c3,Syngnathus acus,Syngnathus acus,kept,Syngnathidae,Actinopteri,Syngnathus,NA,8202,0,4,NA
+16S,39d474c6e2b3c7207689326b9165a2d0,Thunnus tonggol,removed,"dropped: Indo-Pacific tuna, food contamination",Scombridae,Actinopteri,NA,NA,7982,0,0,NA
+16S,0ae3643254c87b9a3a2d8688bccff935,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,7876,0,4,NA
+16S,0b806f06f51ea1ab1fde7a69c4a85ccf,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,7855,0,5,NA
+16S,31af44c1ba4fb644914c2e161d576b73,Coregonus baunti,removed,"dropped: Siberian freshwater whitefish, misassignment/contamination",Salmonidae,Actinopteri,NA,NA,7649,0,0,NA
+16S,18a6184d00fb16ecb63357d68a0d7116,Ciliata mustela,Ciliata mustela,kept,Lotidae,Actinopteri,Ciliata,NA,7229,0,4,NA
+16S,7985ebef67239299b493d9e4d8fe8c44,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,7038,0,5,NA
+16S,adc1cc15690109fa428dcc5c28ffe670,Merlangius merlangus,Merlangius merlangus,kept,Gadidae,Actinopteri,Merlangius,NA,6926,0,11,NA
+16S,d2d9f444ea9afef46ab52108c5a226f6,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,6804,0,5,NA
+16S,bf595d9e997c11d439e8443c688399ce,Gobiusculus flavescens,Gobiusculus flavescens,kept,Gobiidae,Actinopteri,Gobiusculus,NA,6271,0,3,NA
+16S,f0c44757455dd686f9e10a5fa54c807a,Merluccius merluccius,Merluccius merluccius,kept,Merlucciidae,Actinopteri,Merluccius,NA,5944,0,4,NA
+16S,4c83f4b5daded39aafe0dc207eee63af,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,5915,0,3,NA
+16S,1cc69d2f68e5a9ec690706b46a371fb7,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,5827,0,5,NA
+16S,781bbe103df9233efdeb025d1b9909da,Gymnammodytes semisquamatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,5571,0,10,NA
+16S,106625c7900e3cc4941e403b5a023be5,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,5522,0,7,NA
+16S,d4dce61d673bd64891aa20de2b03ee62,Microchirus variegatus,Microchirus variegatus,kept,Soleidae,Actinopteri,Microchirus,NA,5503,0,5,NA
+16S,373917b0164a4d917de875aeb5788c57,Oncorhynchus mykiss,removed,"dropped: rainbow trout, aquaculture/food contamination",Salmonidae,Actinopteri,NA,NA,5466,0,0,NA
+16S,7b677841eed4ee1fa14a281e3252ee9c,Spinachia spinachia,Spinachia spinachia,kept,Gasterosteidae,Actinopteri,Spinachia,NA,5403,0,2,NA
+16S,a361af806050d82436096379cacb4f78,Micromesistius,Micromesistius poutassou,renamed,Gadidae,Actinopteri,Micromesistius,NA,5319,0,3,NA
+16S,d880a0785ef3d6801e26f3c4cb4d0d9c,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,5231,0,5,NA
+16S,8696362ff4e76dcdf0504a718172bf90,Gobius paganellus,Gobius paganellus,kept,Gobiidae,Actinopteri,Gobius,NA,5226,0,6,NA
+16S,fff8bd64cd5836f264ea44a47e6b2ae8,Trisopterus luscus,Trisopterus luscus,kept,Gadidae,Actinopteri,Trisopterus,NA,5174,0,4,NA
+16S,57044349cbe4470bdb4d8b6c008697a7,Thorogobius ephippiatus,Thorogobius ephippiatus,kept,Gobiidae,Actinopteri,Thorogobius,NA,4917,0,5,NA
+16S,eceb7c264391599b08fc1a04ecbb6546,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,4882,0,1,NA
+16S,bf50d8a2704e3a254febec7f5c7e88f8,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,4625,0,3,NA
+16S,2038bb93eb523fb785e1a32873119bb4,Belonidae,Belonidae,kept,Belonidae,Actinopteri,Belonidae,NA,4570,0,1,NA
+16S,21678e9570ce49c0bdb982003158d0d6,Centrolabrus exoletus,Centrolabrus exoletus,kept,Labridae,Actinopteri,Centrolabrus,NA,4562,0,5,NA
+16S,d03410fd630d0442285d94ee950e706c,Crystallogobius linearis,Crystallogobius linearis,kept,Gobiidae,Actinopteri,Crystallogobius,NA,4424,0,7,NA
+16S,8a95d55bb68e12dc960ab58b092976ce,Pomatoschistus microps,Pomatoschistus microps,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,4341,0,2,NA
+16S,9b9ab9bdd0d524c8ddf4b5f553797711,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,4205,0,2,NA
+16S,6167f4d2b7641b002d662343c0df4b90,Atherina presbyter,Atherina,collapsed: congeners not separated,Atherinidae,Actinopteri,Atherina,NA,4151,0,3,NA
+16S,0d26d8be7f9da708e894f601a5c189fa,Engraulis encrasicolus,Engraulis encrasicolus,kept,Engraulidae,Actinopteri,Engraulis,NA,4097,0,1,NA
+16S,f990474491a20f7ee1e1e5dfc0e8e9fd,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,4011,0,5,NA
+16S,599fff94e5ad16f00bcb03e45d3d48e6,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,3963,0,1,NA
+16S,df971be458c5f84dbec064f3ac2d59f9,Micromesistius,Micromesistius poutassou,renamed,Gadidae,Actinopteri,Micromesistius,NA,3962,0,4,NA
+16S,c832bba56a972a6faa848cbd0b839a57,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,3840,0,6,NA
+16S,75622c7429cfd961a81e1f9568804cf4,Zeugopterus norvegicus,Zeugopterus norvegicus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,3743,0,7,NA
+16S,bb30ac65fdbc02ea253c4b781d422a04,Glyptocephalus cynoglossus,Glyptocephalus cynoglossus,kept,Pleuronectidae,Actinopteri,Glyptocephalus,NA,3612,0,4,NA
+16S,1af41ec285e456be7fc66fe5e0191bf1,Pomatoschistus microps,Pomatoschistus microps,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,3598,0,1,NA
+16S,9c1a00864bfbe60d5c09a56fd68a4b93,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,3337,0,4,NA
+16S,a954c053b812c30ab30f5c8d1ec480c7,Gaidropsarus vulgaris,Gaidropsarus vulgaris,kept,Gaidropsaridae,Actinopteri,Gaidropsarus,NA,3271,0,9,NA
+16S,e4e902e6659ecee359538d73ce17150e,Merluccius merluccius,Merluccius merluccius,kept,Merlucciidae,Actinopteri,Merluccius,NA,3183,0,5,NA
+16S,3b22ed8b5497c6d05dec52a64e190306,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,3112,0,3,NA
+16S,62bc9758d063102b67d3967fd0c2881f,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,2979,0,1,NA
+16S,72b42cd49bd096bba04520ecb73eab02,Gobius,Gobius,kept,Gobiidae,Actinopteri,Gobius,NA,2908,0,3,NA
+16S,bab90b2df0d1380aa7500b15a3a59f0b,Agonus cataphractus,Agonus cataphractus,kept,Agonidae,Actinopteri,Agonus,NA,2904,0,3,NA
+16S,c3cce84537ef55325fff2e9617171b8a,Scophthalmus rhombus,Scophthalmus rhombus,kept,Scophthalmidae,Actinopteri,Scophthalmus,NA,2848,0,3,NA
+16S,016e57a2009cfdc360f7e134d49cee8d,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,2760,0,3,NA
+16S,6567da0f270c7b97db1d6b622a172bba,Conger conger,Conger conger,kept,Congridae,Actinopteri,Conger,NA,2736,0,4,NA
+16S,52dbcdcecc4fcf7fb03850ddd0cd1e75,Micromesistius,Micromesistius poutassou,renamed,Gadidae,Actinopteri,Micromesistius,NA,2671,0,2,NA
+16S,f2267c43a805d5ba91a4bfb96ec470b9,Chelon auratus,Chelon auratus,kept,Mugilidae,Actinopteri,Chelon,NA,2667,0,2,NA
+16S,3b54157860c3dd3eb9807195b528f2a5,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,2599,0,1,NA
+16S,648a07cb6e2f278914c2abffe91787c5,Syngnathus rostellatus,Syngnathus rostellatus,kept,Syngnathidae,Actinopteri,Syngnathus,NA,2475,0,1,NA
+16S,d5e4c69a5c6057c4fe9f6c02acb69041,Molva molva,Molva molva,kept,Lotidae,Actinopteri,Molva,NA,2411,0,2,NA
+16S,8400e2d899411dadca81026e8a558228,Belonidae,Belonidae,kept,Belonidae,Actinopteri,Belonidae,NA,2389,0,4,NA
+16S,12f8034f75175a0cc34d54f1c658cfdb,Callionymus maculatus,Callionymus maculatus,kept,Callionymidae,Actinopteri,Callionymus,NA,2326,0,4,NA
+16S,24bc9760e89d7ad9f36a634cf49573e5,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,2274,0,4,NA
+16S,3e35e069061d29f13c78c01f380c228d,Triglidae,Triglidae,kept,Triglidae,Actinopteri,Triglidae,NA,2153,0,3,NA
+16S,3388b87c2bd66a149b933dda7036f431,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,2106,0,2,NA
+16S,cb8e9d38d04858d08bcdf3e8d89c8bfc,Enchelyopus cimbrius,Enchelyopus cimbrius,kept,Gaidropsaridae,Actinopteri,Enchelyopus,NA,2102,0,3,NA
+16S,29019bb4619fa88281444219df05b7ac,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,2097,0,5,NA
+16S,4063601eceea7c7b1a89271e05d671fa,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,2039,0,1,NA
+16S,44203be7dd848cca0bbbe81d12d98992,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,1949,0,4,NA
+16S,cd038a3ded9b2e24837987a027f886b9,Scomber scombrus,Scomber scombrus,kept,Scombridae,Actinopteri,Scomber,Atlantic mackerel (not modelled),1883,0,5,NA
+16S,ef7175713ec833799e166f21bf6bb6bf,Symphodus melops,Symphodus,collapsed to genus to match the melanocercus calls,Labridae,Actinopteri,Symphodus,NA,1781,0,1,NA
+16S,df6b6c4d3dbf504ddf7fb0d86d1a1111,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1711,0,2,NA
+16S,5cc5298e5003e9aba4e3a116ed3d1ed2,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,1700,0,1,NA
+16S,74fd73fc71236261fe1af19eb19605be,Taurulus bubalis,Taurulus bubalis,kept,Cottidae,Actinopteri,Taurulus,NA,1693,0,1,NA
+16S,b480cf80a6b04e15eee6d34da00472c0,Chirolophis ascanii,Chirolophis ascanii,kept,Stichaeidae,Actinopteri,Chirolophis,NA,1686,0,3,NA
+16S,6c306d9568697af77050051e69db0dd5,Micromesistius,Micromesistius poutassou,renamed,Gadidae,Actinopteri,Micromesistius,NA,1620,0,1,NA
+16S,d580984f7bfb2c52c401b3eafdd793f4,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1620,0,1,NA
+16S,693e374fef4dc7ae70756d4f5317282b,Gobius,Gobius,kept,Gobiidae,Actinopteri,Gobius,NA,1605,0,1,NA
+16S,2757a19d4bde8d589e2630b9a72f41db,Zeus environmental sample,Zeus faber,renamed,Zeidae,Actinopteri,Zeus,NA,1589,0,1,NA
+16S,af0bdbee73014b388efb5d9316e82eee,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,1586,0,3,NA
+16S,aa9c769b2b6389ac5f0f0720b7d34c58,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,1505,0,5,NA
+16S,def7b92a547734db6935155bbc31fdaa,Gymnammodytes semisquamatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,1460,0,3,NA
+16S,6852025deecf6fa6e6b5b5cc6711fe7f,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1448,0,1,NA
+16S,560fc74db0f9e630e5dd13a33c08b243,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1425,0,2,NA
+16S,aea5babe777aef9857566d4b651d6e08,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,1410,0,4,NA
+16S,8af6b1662d3200eb52c068340a5c9c78,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,1407,0,3,NA
+16S,3e392fc1921e45f1ad677e6573329e9d,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1364,0,2,NA
+16S,01f5f961fd849f62a6d08fbf3d813de2,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1361,0,2,NA
+16S,d49b6f9c24c4b0422f15fa60d4b97dfa,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1359,0,1,NA
+16S,d99bb04636c62974194382d690cb3f94,Syngnathus rostellatus,Syngnathus rostellatus,kept,Syngnathidae,Actinopteri,Syngnathus,NA,1300,0,1,NA
+16S,d612bff3dd5bf9a7bc0298da66344a35,Conger conger,Conger conger,kept,Congridae,Actinopteri,Conger,NA,1248,0,1,NA
+16S,becfd67567b8907f516c47b37bfd35c6,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1241,0,1,NA
+16S,f17727403f65beea45be8943af292342,Raniceps raninus,Raniceps raninus,kept,Gadidae,Actinopteri,Raniceps,NA,1237,0,7,NA
+16S,b4a1f20f78355365853713a21563de64,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1210,0,1,NA
+16S,3d50dec6207afefba8ce5f58f31ee875,Arnoglossus laterna,Arnoglossus laterna,kept,Bothidae,Actinopteri,Arnoglossus,NA,1193,0,2,NA
+16S,c63f4c61aa172462c6c665b5c1ea2d9a,Crystallogobius linearis,Crystallogobius linearis,kept,Gobiidae,Actinopteri,Crystallogobius,NA,1189,0,3,NA
+16S,caefa4b86a3d07ca8ac9148a10a97bb9,Labrus mixtus,Labrus mixtus,kept,Labridae,Actinopteri,Labrus,NA,1186,0,4,NA
+16S,827cf83bb19a1b15165895c9203d2c00,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1185,0,1,NA
+16S,3ca21da333b1ef1d78d96ce0a9d5c1b3,Pomatoschistus norvegicus,Pomatoschistus norvegicus,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,1183,0,1,NA
+16S,d32857114fbb19462d80a43821168437,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1172,0,1,NA
+16S,7be3d6610f8a3fa05de24f31f73a651d,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,1172,0,2,NA
+16S,211f46aa34b10dd31798e5e7d054a3fb,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1172,0,1,NA
+16S,58fe6a73e3dedf46fd583e1da86d11c4,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,1171,0,1,NA
+16S,0d91994dd24385176ec1e2ecf0ca8b43,Ammodytes,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,1169,0,1,NA
+16S,4a78d5223babf0e3783fbd1385a0f678,Gobius niger,Gobius niger,kept,Gobiidae,Actinopteri,Gobius,NA,1162,0,1,NA
+16S,628d17273724a6e2212ebd419d1648bb,Callionymus lyra,Callionymus lyra,kept,Callionymidae,Actinopteri,Callionymus,NA,1161,0,2,NA
+16S,6628568d970a5667403d6b37f0195102,Ammodytes,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,1137,0,1,NA
+16S,5d21e4c387631e0bcbc3a7775687e4a0,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1136,0,1,NA
+16S,45477450e199fee13808bbe171f491ef,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1129,0,3,NA
+16S,5a48b1710a62be396ba5107fcb59d4d4,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1105,0,1,NA
+16S,cca96b72746aa2c1ed0aee236c28e7d7,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,1082,0,1,NA
+16S,af48e1ae29433ff55e44c1651a2217aa,Anguilla rostrata,Anguilla anguilla,"collapsed: American eel name, European eel is the local species",Anguillidae,Actinopteri,Anguilla,NA,1051,0,1,NA
+16S,9f1faeec0b044301787a302d8ba82a57,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,1047,0,2,NA
+16S,9f4060431624bcc510c4ec6d644d25a4,Glyptocephalus cynoglossus,Glyptocephalus cynoglossus,kept,Pleuronectidae,Actinopteri,Glyptocephalus,NA,1018,0,1,NA
+16S,e87c6a5f84897b7c980480f29df9b2fb,Zeugopterus punctatus,Zeugopterus punctatus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,1005,0,4,NA
+16S,a73deeb87cea896fb51539045bf6f1e8,Pomatoschistus pictus,Pomatoschistus pictus,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,986,0,1,NA
+16S,c7449c3dc825feac32200af26638fa1e,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,976,0,2,NA
+16S,e3b4ffc5d46cee43e0e88502ec3422e9,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,917,0,1,NA
+16S,a47e9605477755d6e42a81aff17b61d8,Pollachius,Pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,912,0,2,NA
+16S,3354358e7151a291ff978e7dd48fca30,Gaidropsarus,Gaidropsarus,kept,Gaidropsaridae,Actinopteri,Gaidropsarus,NA,889,0,1,NA
+16S,c75ea7799914d182472fdd4a82bea6ee,Lophius budegassa,Lophius budegassa,kept,Lophiidae,Actinopteri,Lophius,NA,882,0,1,NA
+16S,bb258b436bc7384eede1e78a3d97486a,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,859,0,1,NA
+16S,fbf6c2ccb1bf958527f51fec6eb39a4a,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,845,0,2,NA
+16S,adad4da7ceec8c0d089f913aaf804dac,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,836,0,1,NA
+16S,1aa3b805c55c957ae78ba434d93780ab,Pollachius,Pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,832,0,1,NA
+16S,bd5d7275292187324af828873ad10047,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,819,0,1,NA
+16S,53c44c5a7a551f1e8754ccd3ad1858a9,Apletodon incognitus,Apletodon incognitus,kept,Gobiesocidae,Actinopteri,Apletodon,NA,805,0,1,NA
+16S,64b6584ef37403247d6a7a269349bbed,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,805,0,1,NA
+16S,73e4d76270ef8f81648a733486efb257,Perciformes,Perciformes,kept,NA,Actinopteri,Perciformes,NA,804,0,2,NA
+16S,fc0eea8deb46802159d52c5ebea549dc,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,786,0,1,NA
+16S,831bc4acf630e71457dfe4145bdae71d,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,720,0,1,NA
+16S,a76bae0534008a8d6f525f947d0fe171,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,718,0,1,NA
+16S,04bbda0dd995d359258261d70603a6c1,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,697,0,2,NA
+16S,89a8fdaddae1f15144d93a645b8c6612,Lipophrys trigloides,Lipophrys trigloides,kept,Blenniidae,Actinopteri,Lipophrys,NA,649,0,1,NA
+16S,a6c34a3bd6243c91ee9b2ef3f2e5d434,Gobius,Gobius,kept,Gobiidae,Actinopteri,Gobius,NA,642,0,1,NA
+16S,9c9c4b9506e5efe27eecf7a6b72c0b4f,Dicentrarchus labrax,Dicentrarchus labrax,kept,Moronidae,Actinopteri,Dicentrarchus,NA,626,0,2,NA
+16S,52eeac1c9ab1daad1ddab43ebff9e48b,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,609,0,1,NA
+16S,2a8053a0a4484f225c3cad95623cee0e,Entelurus aequoreus,Entelurus aequoreus,kept,Syngnathidae,Actinopteri,Entelurus,NA,590,0,2,NA
+16S,faf37caf50b4f3a9dde985c05f60cd8a,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,578,0,1,NA
+16S,c1e3b0d51f704e6b492aa3b8dca11245,Gadus morhua,Gadus morhua,kept,Gadidae,Actinopteri,Gadus,NA,577,0,1,NA
+16S,eb16417796f9d9b71137d8bbeb369c9d,Zeugopterus punctatus,Zeugopterus punctatus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,570,0,1,NA
+16S,002fa44db2b2766231eb83ded3168d7c,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,550,0,2,NA
+16S,76412f13544ef12b8c5e81c8704d72ba,Arnoglossus imperialis,Arnoglossus imperialis,kept,Bothidae,Actinopteri,Arnoglossus,NA,550,0,1,NA
+16S,a254a5bfa073e180589abaad1e247a8d,Micromesistius,Micromesistius poutassou,renamed,Gadidae,Actinopteri,Micromesistius,NA,548,0,1,NA
+16S,f4eab91f1f86c050e5ec60cfa4fea487,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,544,0,1,NA
+16S,7fdd95f55adaf1c2a239df6dbee7af64,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,509,0,1,NA
+16S,a645a2cbf188dbf600fbf2663eba934c,Ciliata mustela,Ciliata mustela,kept,Lotidae,Actinopteri,Ciliata,NA,496,0,1,NA
+16S,3140114f2c4a0f86ca8fb4e8782bd3e1,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,496,0,1,NA
+16S,dc8b3979156404244fc8eeb7fea33f6c,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,486,0,1,NA
+16S,40245054b90c16c974e16db1e470d020,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,477,0,1,NA
+16S,3e7690dba5412d8da4b13fe37e2edc28,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,457,0,2,NA
+16S,8015a4d99691db4b1ca0b5370f08cfa7,Pollachius,Pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,455,0,1,NA
+16S,8c897a1771d04eaeac5c9794a8f02d14,Mola mola,Mola mola,kept,Molidae,Actinopteri,Mola,NA,452,0,1,NA
+16S,8e0c370bd2eb18485858913160edec54,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,420,0,1,NA
+16S,8cd350e2e80ff1c72b8b27b7165426f1,Phycis,Phycis,kept,Phycidae,Actinopteri,Phycis,NA,418,0,1,NA
+16S,a7d9f7c2f1fdc6f9374ce8223d59cbae,Crystallogobius linearis,Crystallogobius linearis,kept,Gobiidae,Actinopteri,Crystallogobius,NA,415,0,1,NA
+16S,f105d786964bff74a1611452affbe253,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,412,0,1,NA
+16S,9ed162ac377b9eb48c2e933e615f3519,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,409,0,1,NA
+16S,c0b042cbd55eb13de5e83221f7f41e22,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,396,0,1,NA
+16S,95bb89f58d5c782fb0f90e05635f38ad,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,395,0,2,NA
+16S,1b1d4a3b18559a49e1ff9dc84b19eb47,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,372,0,1,NA
+16S,859d2bb59ebfc9a72f29a93f681769a1,Crystallogobius linearis,Crystallogobius linearis,kept,Gobiidae,Actinopteri,Crystallogobius,NA,365,0,1,NA
+16S,b6753123bc53a88c6c73da8e30e0236f,Tinca tinca,Tinca tinca,kept,Tincidae,Actinopteri,Tinca,NA,360,0,1,NA
+16S,c9256f66af6aac1d34c851c68d555150,Chelidonichthys,Chelidonichthys,kept,Triglidae,Actinopteri,Chelidonichthys,NA,355,0,1,NA
+16S,b7f8086e28bae2dc61b54ae8e82891e4,Gobiidae,Gobiidae,kept,Gobiidae,Actinopteri,Gobiidae,NA,352,0,1,NA
+16S,6f50b0f5899347c097fff80965dcd30d,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,341,0,1,NA
+16S,ffcfac0dbde7538d57bec9985b2e3d53,Ammodytes,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,340,0,1,NA
+16S,8433b291d1dda3249c9567dba5dcea45,Pseudopleuronectes herzensteini,Pleuronectidae,collapsed: Pacific species name,Pleuronectidae,Actinopteri,Pleuronectidae,NA,337,0,1,NA
+16S,220c9e24e8c308908308797262c896bc,Alosa sapidissima,Alosa,collapsed: NW Atlantic species name,Clupeidae,Actinopteri,Alosa,NA,335,0,1,NA
+16S,77e6b806a4f100c125bcdbaf741398ed,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,334,0,1,NA
+16S,494e7ee66faa43e56358799dbddda8cc,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,334,0,1,NA
+16S,ec0394b993468cc4920462f2eb7abe2b,Pollachius virens,Pollachius virens,kept,Gadidae,Actinopteri,Pollachius,NA,327,0,1,NA
+16S,24caae50dc2711a2d02dd264debfc5d4,Gaidropsarus,Gaidropsarus,kept,Gaidropsaridae,Actinopteri,Gaidropsarus,NA,325,0,1,NA
+16S,f5a613c0a708ec35667870ff76cd43fd,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,319,0,1,NA
+16S,926eaf6786a130f04f69235586cdf6c0,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,317,0,1,NA
+16S,0e05ef9b8b2118d1fba51f71a0caf37e,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,316,0,1,NA
+16S,6a3df2cd8b7ed47b1ab9a42231541502,Gobiidae,Gobiidae,kept,Gobiidae,Actinopteri,Gobiidae,NA,310,0,1,NA
+16S,5ec97720d4ac889fc7fad95a4b94f58d,Pholis gunnellus,Pholis gunnellus,kept,Pholidae,Actinopteri,Pholis,NA,305,0,1,NA
+16S,b0065cce1cc769fda105aeabf4dd5284,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,281,0,1,NA
+16S,8b5729305923e1fd89fa66417836d4a2,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,281,0,1,NA
+16S,c71a0fd0484f59ae72768dcf21dd4b48,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,269,0,1,NA
+16S,854a6ab446ac4d74da29ee506f23e589,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,266,0,1,NA
+16S,fbd68eb6d4b276779578e714b097f634,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,257,0,1,NA
+16S,bc03de65eb0dea6ca0ac293a7c8815e9,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,253,0,1,NA
+16S,b2699650d134614169f98f85cda930dc,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,243,0,1,NA
+16S,88c1898459666c98ec699ecdac4810b6,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,238,0,1,NA
+16S,8c06227020dbbfc8fa9be7404c94f389,Chelon auratus,Chelon auratus,kept,Mugilidae,Actinopteri,Chelon,NA,231,0,1,NA
+16S,63295beecaa719fb5d6caa19a542a1fb,Anguilla anguilla,Anguilla anguilla,kept,Anguillidae,Actinopteri,Anguilla,NA,230,0,1,NA
+16S,4bd3c0391d0036a8450c84146ebd8dc8,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,229,0,1,NA
+16S,9c28ef1f158574a0f5349c41b2c595c9,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,229,0,1,NA
+16S,0b84234c3012ed4b01b0b5db96c9c227,Melanogrammus aeglefinus,Melanogrammus aeglefinus,kept,Gadidae,Actinopteri,Melanogrammus,NA,227,0,1,NA
+16S,f72d0b02c4e75328d648d88baa0d07d6,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,222,0,1,NA
+16S,80bdbcc484c15f7ad2bf749e5e27f692,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,219,0,1,NA
+16S,989cc815eef03df27bfdfab41bd8233a,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,219,0,1,NA
+16S,5e09101a9f7b00176ff9fbc133c6a459,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,204,0,1,NA
+16S,610800875a2e89291d9c46ad9bbc5fde,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,197,0,1,NA
+16S,90805a2a4e05d2d6e42c96e4960de76e,Ammodytidae,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,193,0,1,NA
+16S,4b0091c020cdef32b72bceb551a75c77,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,187,0,1,NA
+16S,74a4700c33d55819ca171221a74b1e0b,Merluccius,Merluccius,kept,Merlucciidae,Actinopteri,Merluccius,NA,184,0,1,NA
+16S,ffbc67926b0f4d8d544f046e26234b3e,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,178,0,1,NA
+16S,9beb5d8aa5c9c19d3322734029284da9,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,176,0,1,NA
+16S,d9db8d394a2f54d29bf08eb3d072cb6e,Ammodytes,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,174,0,1,NA
+16S,69d2dcc6cace9d90afef25df20fdfa7f,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,173,0,1,NA
+16S,a1483342fa8b8cbaab3e863e8f28932e,Gobius,Gobius,kept,Gobiidae,Actinopteri,Gobius,NA,172,0,1,NA
+16S,1df76e714ec774f9dab9a17a8fa79c55,Cyclopterus lumpus,Cyclopterus lumpus,kept,Cyclopteridae,Actinopteri,Cyclopterus,NA,172,0,1,NA
+16S,4bdb19877f7947d14dc0762b97f4b1a1,Pomatoschistus,Pomatoschistus,kept,Gobiidae,Actinopteri,Pomatoschistus,NA,168,0,1,NA
+16S,506858e560046bc5e9ea088ec15044be,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,167,0,1,NA
+16S,05de07f6bd1acb7d4de37667583b90a2,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,164,0,1,NA
+16S,6c3da779a393a9c6dd8d58a565017151,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,162,0,1,NA
+16S,a83c78ecaadf4e51c0d280dfdaf67ee2,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,161,0,1,NA
+16S,110930135a311c6fcea89b5c8614216d,Rutilus rutilus,Rutilus rutilus,kept,Leuciscidae,Actinopteri,Rutilus,NA,159,0,1,NA
+16S,49d80d651b393e4442611ccb2b542c26,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,154,0,1,NA
+16S,64615a377435c9c3f827036c10087253,Triglidae,Triglidae,kept,Triglidae,Actinopteri,Triglidae,NA,153,0,1,NA
+16S,a9b0fe66bf34bca75664cfefe19e62bf,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,153,0,1,NA
+16S,6aa3ab4bc1ef8e1e9ce6007f73dbfdd9,Actinopteri,Actinopteri,kept,NA,Actinopteri,Actinopteri,NA,151,0,1,NA
+16S,e574d61854307fbbf183eea8fdbe04a0,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,151,0,1,NA
+16S,17ff6a78949209a3f3032d845a00f30c,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,151,0,1,NA
+16S,8786275068cfa58052f8c51a0fbcc256,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,150,0,1,NA
+16S,7ce76f95846155b89f2120b342ca1e2b,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,148,0,1,NA
+16S,ca530260f20f6d43dace2b23d5ba2825,Enchelyopus cimbrius,Enchelyopus cimbrius,kept,Gaidropsaridae,Actinopteri,Enchelyopus,NA,147,0,1,NA
+16S,4de6f2369b21a6f7c470d9c84140424e,Cetorhinus maximus,Cetorhinus maximus,kept,Alopiidae,Chondrichthyes,Cetorhinus,NA,143,0,1,NA
+16S,8ca43ea7c81c214072842417b0bb01b2,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,143,0,1,NA
+16S,4a5ad419e29a6b1033bdb70fc50ab2d5,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,141,0,1,NA
+16S,f2548b569703959cc4a9f3ffaddb169b,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,141,0,1,NA
+16S,0a6207c6b3a299c41e0a16fbf60da5da,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,135,0,1,NA
+16S,68ffcdeb05667a9fb0a52c7430a44601,Ammodytidae,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,129,0,1,NA
+16S,fd13a9de6707d6f2da5d198db923503b,Parablennius gattorugine,Parablennius gattorugine,kept,Blenniidae,Actinopteri,Parablennius,NA,129,0,1,NA
+16S,5891ffb1b7fc51a4d2ba83fbce24bac5,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,129,0,1,NA
+16S,bc3488e26e03bf3eb345d4ac45aa5fa2,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,125,0,1,NA
+16S,f6a02712516baadba2c54d35287f6c1d,Callionymus lyra,Callionymus lyra,kept,Callionymidae,Actinopteri,Callionymus,NA,122,0,1,NA
+16S,5e38bf1525bee99bda18bf58f48734f6,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,120,0,1,NA
+16S,368f1d2e2f155cc7961da2ab3de655cb,Gobiidae,Gobiidae,kept,Gobiidae,Actinopteri,Gobiidae,NA,114,0,1,NA
+16S,377cbcaa05b086ad5f0ae3cabcf36798,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,112,0,1,NA
+16S,aff4aacc6d43915657079b81f400c824,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,109,0,1,NA
+16S,4cb1931e9ed9eeb5205ebbf47b6286df,Pollachius virens,Pollachius virens,kept,Gadidae,Actinopteri,Pollachius,NA,102,0,1,NA
+16S,7d443a3b1c41ea66c96bc709b4deebad,Merluccius merluccius,Merluccius merluccius,kept,Merlucciidae,Actinopteri,Merluccius,NA,102,0,1,NA
+16S,f1d4438144b09b976a84986f859549bb,Ammodytes,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,101,0,1,NA
+16S,69bd5ffd32921fe588408061c853cdb8,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,98,0,1,NA
+16S,dc461f566994c47c7880eb2af34c5aad,Scomber scombrus,Scomber scombrus,kept,Scombridae,Actinopteri,Scomber,Atlantic mackerel (not modelled),96,0,0,NA
+16S,75eef493dec9f3301e6f7e4de9a64400,Mugilidae,Mugilidae,kept,Mugilidae,Actinopteri,Mugilidae,NA,96,0,1,NA
+16S,454ea379493172800d6303b7ba3f5e29,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,95,0,1,NA
+16S,fc92a2086cae32ac8a265e6cab96d126,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,95,0,1,NA
+16S,f9b0d9237ae446292c06aef1996ee85b,Ammodytes,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,94,0,1,NA
+16S,33042774b5ac9b44a5b1c05a1c2dc867,Dicentrarchus,Dicentrarchus,kept,Moronidae,Actinopteri,Dicentrarchus,NA,94,0,1,NA
+16S,18d1816701df4fe6beeb23557566943b,Salmo trutta,Salmo trutta,kept,Salmonidae,Actinopteri,Salmo,NA,93,0,1,NA
+16S,b644cd16c48f3aff0c2df68dd13cef41,Micromesistius,Micromesistius poutassou,renamed,Gadidae,Actinopteri,Micromesistius,NA,91,0,1,NA
+16S,4179225116354a94d7ab27add7ffc1f8,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,89,0,0,NA
+16S,dd768e05061e8a37bcb742f3d2423730,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,88,0,0,NA
+16S,392f1a3f856b4e48c0d7c170f2ce0fb8,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,86,0,1,NA
+16S,9469aace428c34f8fe6aae785a30b790,Zeugopterus norvegicus,Zeugopterus norvegicus,kept,Scophthalmidae,Actinopteri,Zeugopterus,NA,83,0,1,NA
+16S,de44e1c1a36ad007b3b391e7141b21f5,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,83,0,0,NA
+16S,da404526a1c6ba0f115943253adb0d61,Coryphoblennius galerita,Coryphoblennius galerita,kept,Blenniidae,Actinopteri,Coryphoblennius,NA,82,0,1,NA
+16S,7328b51d5da7da8eef407f05328d7ac8,Lophius piscatorius,Lophius piscatorius,kept,Lophiidae,Actinopteri,Lophius,NA,81,0,1,NA
+16S,886107ac6c0eb42d4bc1b8c0993770ee,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,79,0,1,NA
+16S,314f5b73093998a9532970d75dcb00d6,Ctenolabrus rupestris,Ctenolabrus rupestris,kept,Labridae,Actinopteri,Ctenolabrus,NA,78,0,1,NA
+16S,c28499633f01992fb3dfc43f84a79111,Gobius niger,Gobius niger,kept,Gobiidae,Actinopteri,Gobius,NA,78,0,1,NA
+16S,a2a1ad2eb608df4753cf610b823bf2ad,Crystallogobius linearis,Crystallogobius linearis,kept,Gobiidae,Actinopteri,Crystallogobius,NA,77,0,1,NA
+16S,7424319c453c581911bee67ffd6180ce,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,74,0,0,NA
+16S,d63a955f50609f88eb853c6a65e4d9e0,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,73,0,0,NA
+16S,d497e11d093460f495a53f51584913df,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,73,0,1,NA
+16S,8c9b52d9ccaa47421fad1a6213028066,Salmo trutta,Salmo trutta,kept,Salmonidae,Actinopteri,Salmo,NA,71,0,1,NA
+16S,b45c6a416a40d3c9840ad8112a10cb39,Zeus,Zeus faber,renamed,Zeidae,Actinopteri,Zeus,NA,70,0,1,NA
+16S,bcf5e7e3c5efc9910d58d984ac72b6c0,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,70,0,0,NA
+16S,c9de84ebb621e414754c2fc190a75525,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,70,0,1,NA
+16S,661ddf002fbbfe46e9de333983028742,Gobius,Gobius,kept,Gobiidae,Actinopteri,Gobius,NA,70,0,1,NA
+16S,02192111d3e4cb1bd48cc7e0886feb19,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,69,0,1,NA
+16S,d8239f4c7aca962763dc1a9f629a95bd,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,68,0,1,NA
+16S,30b7671d79718264e947f22d63d8f527,Solea solea,Solea solea,kept,Soleidae,Actinopteri,Solea,NA,63,0,0,NA
+16S,cff2b2ce20151fa5336f8192eef1e53c,Gadus morhua,Gadus morhua,kept,Gadidae,Actinopteri,Gadus,NA,62,0,1,NA
+16S,2ac39529ae06a283d53aa5fe238112db,Dicentrarchus,Dicentrarchus,kept,Moronidae,Actinopteri,Dicentrarchus,NA,62,0,0,NA
+16S,3adc24308f38fd134293c8e87c3c49cd,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,60,0,0,NA
+16S,fc167672fc8e46a8fcb028eab3ff66f6,Conger conger,Conger conger,kept,Congridae,Actinopteri,Conger,NA,59,0,0,NA
+16S,4e1d3f4bb70cb603c463b849674a7fe7,Merluccius,Merluccius,kept,Merlucciidae,Actinopteri,Merluccius,NA,58,0,0,NA
+16S,0171379ea8a5729dc815cb1e993b4491,Anguilla anguilla,Anguilla anguilla,kept,Anguillidae,Actinopteri,Anguilla,NA,57,0,0,NA
+16S,a98ebac6524a99a0608398d659e1ab87,Capros aper,Capros aper,kept,Caproidae,Actinopteri,Capros,NA,56,0,0,NA
+16S,987da2174b9441723c6259a07a60d06c,Lipophrys pholis,Lipophrys pholis,kept,Blenniidae,Actinopteri,Lipophrys,NA,54,0,1,NA
+16S,b3b5aae7a119834b9611c82ef1899aaa,Labrus bergylta,Labrus bergylta,kept,Labridae,Actinopteri,Labrus,NA,52,0,0,NA
+16S,95a91e440c1b6be15197602214c95ea5,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,50,0,0,NA
+16S,d1a37ae4cbea39a6a23f1eeec888158a,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,46,0,0,NA
+16S,8074ef7994082695afb66dc83cb78536,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,43,0,1,NA
+16S,ab051e2e63c82e031644d8705223ac8b,Conger conger,Conger conger,kept,Congridae,Actinopteri,Conger,NA,40,0,0,NA
+16S,c13bc7f05c17d3f61112f1718a446e14,Sardina pilchardus,Sardina pilchardus,kept,Clupeidae,Actinopteri,Sardina,Sardine,40,0,0,NA
+16S,a48babb9c74088816232b65e585bad00,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,39,0,0,NA
+16S,a62005a3f11a43d45ca5bc8ff0468a66,Callionymus lyra,Callionymus lyra,kept,Callionymidae,Actinopteri,Callionymus,NA,38,0,0,NA
+16S,fb7187f2cc8bdb86fe6373695acd3820,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,37,0,0,NA
+16S,c1f223aa39c8cd99cf6fd72bc162dede,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,35,0,0,NA
+16S,09878eb0fead9c6ac255fc240c41b0ab,Crystallogobius linearis,Crystallogobius linearis,kept,Gobiidae,Actinopteri,Crystallogobius,NA,34,0,0,NA
+16S,a256ddab50657a7bd506d4da2e5e8a5e,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,31,0,0,NA
+16S,2fabdd863a9ae8860bcbe561e5bbab56,Ctenolabrus rupestris,Ctenolabrus rupestris,kept,Labridae,Actinopteri,Ctenolabrus,NA,31,0,0,NA
+16S,64cf39e4cceadc85977f1d22b1da2b9e,Gobius,Gobius,kept,Gobiidae,Actinopteri,Gobius,NA,30,0,0,NA
+16S,9f1ce1d66645ab9a56f0f7c126036a09,Gasterosteus,Gasterosteus,kept,Gasterosteidae,Actinopteri,Gasterosteus,NA,27,0,0,NA
+16S,3adc88fa6d0c4111dd9e870ee755859c,Merlangius merlangus,Merlangius merlangus,kept,Gadidae,Actinopteri,Merlangius,NA,26,0,0,NA
+16S,25ee36910a4913113fce97e96637aa95,Limanda limanda,Limanda limanda,kept,Pleuronectidae,Actinopteri,Limanda,NA,25,0,0,NA
+16S,703ce6f44952f85bc48231ef5694045d,Scomber,Scomber,kept,Scombridae,Actinopteri,Scomber,NA,23,0,0,NA
+16S,017272ec99755eaa18c45a96a3b551ee,Melanogrammus aeglefinus,Melanogrammus aeglefinus,kept,Gadidae,Actinopteri,Melanogrammus,NA,18,0,0,NA
+16S,9076292a3727ce7f09f1dc95df36888f,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,14,0,1,NA
+16S,cdfd87d1d975faf6a0cab5aab68251c5,Trigloporus lastoviza,Trigloporus lastoviza,kept,Triglidae,Actinopteri,Trigloporus,NA,12,0,0,NA
+16S,9261cd6649fa9a1ed81718f3f52d8785,Perca fluviatilis,Perca fluviatilis,kept,Percidae,Actinopteri,Perca,NA,11,0,0,NA
+16S,3ed40355c012702810304d0e158d7cd3,Trisopterus minutus,Trisopterus minutus,kept,Gadidae,Actinopteri,Trisopterus,NA,11,0,0,NA
+16S,fb52b565ad3f29423dc6849b812f08af,Zeus,Zeus faber,renamed,Zeidae,Actinopteri,Zeus,NA,11,0,0,NA
+16S,3e5ae0c12dfb091c8c89969e0ff29307,Buglossidium luteum,Buglossidium luteum,kept,Soleidae,Actinopteri,Buglossidium,NA,8,0,0,NA
+16S,0fcab10bcbd520dca89421ebaefb69f0,Osmerus eperlanus,Osmerus eperlanus,kept,Osmeridae,Actinopteri,Osmerus,NA,5,0,0,NA
+16S,07c5e96ecac8241425818ba637030e2e,Conger conger,Conger conger,kept,Congridae,Actinopteri,Conger,NA,3,0,0,NA
+16S,7acb18e962283717f920391239a11902,Gaidropsarus,Gaidropsarus,kept,Gaidropsaridae,Actinopteri,Gaidropsarus,NA,3,0,0,NA
+16S,c15984774f8712004472f6708ab279a5,Phoxinus phoxinus,Phoxinus phoxinus,kept,Leuciscidae,Actinopteri,Phoxinus,NA,0,0,0,NA
+16S,49d378b5a19c5b6eefb94f34330ff78e,Pollachius,Pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,0,0,0,NA
+16S,194721597879ef6c4f7a25044788b699,Barbatula,Barbatula,kept,Nemacheilidae,Actinopteri,Barbatula,NA,0,0,0,NA
+16S,bbae8e48cebc62e527203f11b71d09f0,Ammodytidae,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,0,0,0,NA
+16S,8272162899d1febb13a318ff793cc4fc,Salmo salar,Salmo salar,kept,Salmonidae,Actinopteri,Salmo,NA,0,0,0,NA
+16S,fb515950636f55cfd9c6ce82ab3c6b01,Dicentrarchus labrax,Dicentrarchus labrax,kept,Moronidae,Actinopteri,Dicentrarchus,NA,0,0,0,NA
+16S,6d553adab9910c62498f2499ce203f90,Gobius paganellus,Gobius paganellus,kept,Gobiidae,Actinopteri,Gobius,NA,0,0,0,NA
+16S,3a239e4a8f01855dafb15df4487fdfc4,Myoxocephalus scorpius,Myoxocephalus scorpius,kept,Cottidae,Actinopteri,Myoxocephalus,NA,0,0,0,NA
+16S,f09d22b93251b2733e566b8ca12a4cbc,Pungitius sinensis,Pungitius,collapsed: East Asian species name,Gasterosteidae,Actinopteri,Pungitius,NA,0,0,0,NA
+16S,60952db9f74c8615e037f5bc16c6af08,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,0,0,0,NA
+16S,efbc31cb6dfa75764383155de7571b02,Gadus,Gadus,kept,Gadidae,Actinopteri,Gadus,NA,0,0,0,NA
+16S,dd976810360edd11d670f1201bc7b9c1,Engraulis encrasicolus,Engraulis encrasicolus,kept,Engraulidae,Actinopteri,Engraulis,NA,0,0,0,NA
+16S,a992b8328fc40b2e21851214ac985799,Leuciscus leuciscus,Leuciscus leuciscus,kept,Leuciscidae,Actinopteri,Leuciscus,NA,0,0,0,NA
+16S,0b0513f546915e747f4b5642ae0aa00e,Liparis,Liparis,kept,Liparidae,Actinopteri,Liparis,NA,0,0,0,NA
+16S,265e4cad8f91e8d8532595d72ba8fe10,Anguilla anguilla,Anguilla anguilla,kept,Anguillidae,Actinopteri,Anguilla,NA,0,0,0,NA
+16S,6ffe323dbeb8b0366a67e3c8fd5d639a,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,0,0,0,NA
+16S,12082f326c6862169b975b093646fb15,Clupea harengus,Clupea harengus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Atlantic herring,0,0,0,NA
+16S,49a6d7579325d09cc1d64bf3f6772d97,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,0,0,0,NA
+16S,45d231f27acb844362fb3cc47c91306c,Actinopteri,Actinopteri,kept,NA,Actinopteri,Actinopteri,NA,0,0,0,NA
+16S,8fb2f48e5b52986eea11221a6907cdb1,Parablennius gattorugine,Parablennius gattorugine,kept,Blenniidae,Actinopteri,Parablennius,NA,0,0,0,NA
+16S,72dbd3024a582624acedbc6dbd8ceaa1,Ammodytidae,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,0,0,0,NA
+16S,70ffe69029373c594face228d4d9b218,Conger conger,Conger conger,kept,Congridae,Actinopteri,Conger,NA,0,0,0,NA
+16S,c747399e1d8e4f319563917ae205f660,Gymnammodytes semisquamatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,0,0,0,NA
+16S,77ccb72139a1487b5da7f74c9cbcba5a,Actinopteri,Actinopteri,kept,NA,Actinopteri,Actinopteri,NA,0,0,0,NA
+16S,a226ef6583b62b8db305e2eb1af23f5c,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,0,0,0,NA
+16S,31f0ecee2f5a7cf9ce6dd3ed8a9331ca,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,0,0,0,NA
+16S,d568f08a52e812b5c70058e7929c8081,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,0,0,0,NA
+16S,d65b85394590d51048b43a63b6fb2fcd,Ammodytes personatus,Ammodytidae,collapsed: sandeel species not reliably separated by either marker,Ammodytidae,Actinopteri,Ammodytidae,Sandeels,0,0,0,NA
+16S,8a30d950782a8d0b9a12a281c40fb224,Pollachius,Pollachius,kept,Gadidae,Actinopteri,Pollachius,NA,0,0,0,NA
+16S,b1fdf66ac6d332b527d055eac1b57275,Actinopteri,Actinopteri,kept,NA,Actinopteri,Actinopteri,NA,0,0,0,NA
+16S,65602033acf7be67183365349d7d3154,Sprattus sprattus,Sprattus sprattus,kept,Clupeidae,Actinopteri,Clupea/Sprattus,Sprat,0,0,0,NA
+16S,1368b4ea0c9c5825fe98d33062756a1e,Gaidropsarus,Gaidropsarus,kept,Gaidropsaridae,Actinopteri,Gaidropsarus,NA,0,0,0,NA
+16S,c072ff07152462aa7521cbfb8ffa6cbe,Raja clavata,Raja clavata,kept,Rajidae,Chondrichthyes,Raja,NA,0,0,0,NA
+16S,ed38202bcb29816b122f430c6359daf5,Pleuronectidae,Pleuronectidae,kept,Pleuronectidae,Actinopteri,Pleuronectidae,NA,0,0,0,NA
+16S,dde7a8b4f6ca4ab393258e63c2a6a04d,Barbus barbus,Barbus barbus,kept,Cyprinidae,Actinopteri,Barbus,NA,0,0,0,NA

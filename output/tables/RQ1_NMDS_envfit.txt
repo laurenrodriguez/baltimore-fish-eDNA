@@ -1,0 +1,12 @@
+
+***VECTORS
+
+            NMDS1    NMDS2     r2 Pr(>r)    
+doy       0.43128 -0.90222 0.3242  0.001 ***
+log_dist  0.97382 -0.22731 0.1175  0.004 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Permutation: free
+Number of permutations: 999
+
+

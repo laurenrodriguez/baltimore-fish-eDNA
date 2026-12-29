@@ -1,0 +1,5 @@
+grouping,groups,F,p
+Month,April 0.52; May 0.42; June 0.51; July 0.53; August 0.54; September 0.53; October 0.39; November 0.33,5.051372450657868,0.001
+Season,Spring 0.48; Summer 0.55; Autumn 0.53,6.415886633899443,0.005
+Encounter group,Common dolphin only 0.54; Grey seal 0.48; Minke present 0.56; None recorded 0.52,5.44504123140235,0.003
+Feeding (minke/dolphin encounters),No 0.53; Yes 0.56,1.2770128190511487,0.249

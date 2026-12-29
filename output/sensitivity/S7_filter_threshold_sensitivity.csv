@@ -1,0 +1,5 @@
+filter,samples_retained,taxa,common_taxa,season_R2,season_p_wholeday,season_R2_common_samples,season_p_common_samples,n_indicators_BH,indicators_shared_with_original,median_richness_spring,median_richness_summer,median_richness_autumn
+"Original (>=10 reads, >=0.1%)",101,103,32,0.08944527120333204,0.001,0.08944527120333204,0.001,13,13,16.5,7,7
+No relative threshold (>=10 reads),101,107,34,0.08522005328396083,0.001,0.08522005328396083,0.001,14,13,17.5,7.5,8
+">=10 reads, >=0.05%",101,103,32,0.08656664774865461,0.001,0.08656664774865461,0.001,13,13,16.5,7,7
+">=10 reads, >=0.2%",101,100,32,0.08730746255338481,0.001,0.08730746255338481,0.001,16,14,15.5,7,6

@@ -1,0 +1,225 @@
+taxon,mon,freq,season_ind
+Ammodytidae,Apr,0.5,Spring
+Ammodytidae,May,1,Spring
+Ammodytidae,Jun,0.6521739130434783,Spring
+Ammodytidae,Jul,0.45454545454545453,Spring
+Ammodytidae,Aug,0.3076923076923077,Spring
+Ammodytidae,Sep,0.10526315789473684,Spring
+Ammodytidae,Oct-Nov,0.5,Spring
+Anguilla anguilla,Apr,0.125,Autumn
+Anguilla anguilla,May,0.1,Autumn
+Anguilla anguilla,Jun,0.08695652173913043,Autumn
+Anguilla anguilla,Jul,0,Autumn
+Anguilla anguilla,Aug,0.15384615384615385,Autumn
+Anguilla anguilla,Sep,0.2631578947368421,Autumn
+Anguilla anguilla,Oct-Nov,1,Autumn
+Belone belone,Apr,0.125,Spring
+Belone belone,May,0.5,Spring
+Belone belone,Jun,0.13043478260869565,Spring
+Belone belone,Jul,0.045454545454545456,Spring
+Belone belone,Aug,0,Spring
+Belone belone,Sep,0,Spring
+Belone belone,Oct-Nov,0.16666666666666666,Spring
+Callionymus lyra,Apr,0.25,NA
+Callionymus lyra,May,0.5,NA
+Callionymus lyra,Jun,0.21739130434782608,NA
+Callionymus lyra,Jul,0.13636363636363635,NA
+Callionymus lyra,Aug,0.38461538461538464,NA
+Callionymus lyra,Sep,0.21052631578947367,NA
+Callionymus lyra,Oct-Nov,0.5,NA
+Chelidonichthys cuculus,Apr,0,NA
+Chelidonichthys cuculus,May,0.3,NA
+Chelidonichthys cuculus,Jun,0.08695652173913043,NA
+Chelidonichthys cuculus,Jul,0.45454545454545453,NA
+Chelidonichthys cuculus,Aug,0,NA
+Chelidonichthys cuculus,Sep,0,NA
+Chelidonichthys cuculus,Oct-Nov,0,NA
+Ciliata mustela,Apr,0,Autumn
+Ciliata mustela,May,0.1,Autumn
+Ciliata mustela,Jun,0.13043478260869565,Autumn
+Ciliata mustela,Jul,0.13636363636363635,Autumn
+Ciliata mustela,Aug,0.07692307692307693,Autumn
+Ciliata mustela,Sep,0.5263157894736842,Autumn
+Ciliata mustela,Oct-Nov,0.8333333333333334,Autumn
+Clupea harengus,Apr,0.375,Spring
+Clupea harengus,May,0.9,Spring
+Clupea harengus,Jun,0.6956521739130435,Spring
+Clupea harengus,Jul,0.3181818181818182,Spring
+Clupea harengus,Aug,0.46153846153846156,Spring
+Clupea harengus,Sep,0.15789473684210525,Spring
+Clupea harengus,Oct-Nov,0.16666666666666666,Spring
+Conger conger,Apr,0.5,NA
+Conger conger,May,0.5,NA
+Conger conger,Jun,0.21739130434782608,NA
+Conger conger,Jul,0.22727272727272727,NA
+Conger conger,Aug,0.3076923076923077,NA
+Conger conger,Sep,0.10526315789473684,NA
+Conger conger,Oct-Nov,0.6666666666666666,NA
+Ctenolabrus rupestris,Apr,0.375,Spring
+Ctenolabrus rupestris,May,0.8,Spring
+Ctenolabrus rupestris,Jun,0.5217391304347826,Spring
+Ctenolabrus rupestris,Jul,0.13636363636363635,Spring
+Ctenolabrus rupestris,Aug,0.07692307692307693,Spring
+Ctenolabrus rupestris,Sep,0.05263157894736842,Spring
+Ctenolabrus rupestris,Oct-Nov,0.3333333333333333,Spring
+Dicentrarchus labrax,Apr,0,NA
+Dicentrarchus labrax,May,0.1,NA
+Dicentrarchus labrax,Jun,0.13043478260869565,NA
+Dicentrarchus labrax,Jul,0.45454545454545453,NA
+Dicentrarchus labrax,Aug,0.07692307692307693,NA
+Dicentrarchus labrax,Sep,0.10526315789473684,NA
+Dicentrarchus labrax,Oct-Nov,0,NA
+Gaidropsarus mediterraneus,Apr,0.25,NA
+Gaidropsarus mediterraneus,May,0.4,NA
+Gaidropsarus mediterraneus,Jun,0.13043478260869565,NA
+Gaidropsarus mediterraneus,Jul,0.22727272727272727,NA
+Gaidropsarus mediterraneus,Aug,0.07692307692307693,NA
+Gaidropsarus mediterraneus,Sep,0.15789473684210525,NA
+Gaidropsarus mediterraneus,Oct-Nov,0.16666666666666666,NA
+Gobius niger,Apr,0.125,NA
+Gobius niger,May,0.6,NA
+Gobius niger,Jun,0.17391304347826086,NA
+Gobius niger,Jul,0.09090909090909091,NA
+Gobius niger,Aug,0,NA
+Gobius niger,Sep,0.2631578947368421,NA
+Gobius niger,Oct-Nov,0.3333333333333333,NA
+Hippoglossoides,Apr,0.375,Spring
+Hippoglossoides,May,0.4,Spring
+Hippoglossoides,Jun,0.08695652173913043,Spring
+Hippoglossoides,Jul,0.18181818181818182,Spring
+Hippoglossoides,Aug,0,Spring
+Hippoglossoides,Sep,0,Spring
+Hippoglossoides,Oct-Nov,0,Spring
+Labrus bergylta,Apr,0.625,NA
+Labrus bergylta,May,0.4,NA
+Labrus bergylta,Jun,0.2608695652173913,NA
+Labrus bergylta,Jul,0.36363636363636365,NA
+Labrus bergylta,Aug,0.46153846153846156,NA
+Labrus bergylta,Sep,0.15789473684210525,NA
+Labrus bergylta,Oct-Nov,0.5,NA
+Limanda limanda,Apr,0.375,Spring
+Limanda limanda,May,0.3,Spring
+Limanda limanda,Jun,0.08695652173913043,Spring
+Limanda limanda,Jul,0.13636363636363635,Spring
+Limanda limanda,Aug,0,Spring
+Limanda limanda,Sep,0.05263157894736842,Spring
+Limanda limanda,Oct-Nov,0,Spring
+Liparis montagui,Apr,0.125,NA
+Liparis montagui,May,0,NA
+Liparis montagui,Jun,0,NA
+Liparis montagui,Jul,0.22727272727272727,NA
+Liparis montagui,Aug,0,NA
+Liparis montagui,Sep,0.10526315789473684,NA
+Liparis montagui,Oct-Nov,0.5,NA
+Lipophrys pholis,Apr,0.25,NA
+Lipophrys pholis,May,0.3,NA
+Lipophrys pholis,Jun,0.21739130434782608,NA
+Lipophrys pholis,Jul,0.2727272727272727,NA
+Lipophrys pholis,Aug,0.15384615384615385,NA
+Lipophrys pholis,Sep,0.21052631578947367,NA
+Lipophrys pholis,Oct-Nov,0.16666666666666666,NA
+Lophius piscatorius,Apr,0.25,Spring
+Lophius piscatorius,May,0.6,Spring
+Lophius piscatorius,Jun,0.21739130434782608,Spring
+Lophius piscatorius,Jul,0,Spring
+Lophius piscatorius,Aug,0.07692307692307693,Spring
+Lophius piscatorius,Sep,0.05263157894736842,Spring
+Lophius piscatorius,Oct-Nov,0.16666666666666666,Spring
+Merlangius merlangus,Apr,0.25,NA
+Merlangius merlangus,May,0.1,NA
+Merlangius merlangus,Jun,0.13043478260869565,NA
+Merlangius merlangus,Jul,0.045454545454545456,NA
+Merlangius merlangus,Aug,0,NA
+Merlangius merlangus,Sep,0.10526315789473684,NA
+Merlangius merlangus,Oct-Nov,0.3333333333333333,NA
+Micromesistius poutassou,Apr,0.625,Spring
+Micromesistius poutassou,May,0.8,Spring
+Micromesistius poutassou,Jun,0.34782608695652173,Spring
+Micromesistius poutassou,Jul,0.13636363636363635,Spring
+Micromesistius poutassou,Aug,0.3076923076923077,Spring
+Micromesistius poutassou,Sep,0.05263157894736842,Spring
+Micromesistius poutassou,Oct-Nov,0,Spring
+Microstomus kitt,Apr,0.25,NA
+Microstomus kitt,May,0.3,NA
+Microstomus kitt,Jun,0.43478260869565216,NA
+Microstomus kitt,Jul,0.45454545454545453,NA
+Microstomus kitt,Aug,0,NA
+Microstomus kitt,Sep,0.05263157894736842,NA
+Microstomus kitt,Oct-Nov,0,NA
+Parablennius gattorugine,Apr,0.375,NA
+Parablennius gattorugine,May,0.3,NA
+Parablennius gattorugine,Jun,0.08695652173913043,NA
+Parablennius gattorugine,Jul,0.2727272727272727,NA
+Parablennius gattorugine,Aug,0.15384615384615385,NA
+Parablennius gattorugine,Sep,0.05263157894736842,NA
+Parablennius gattorugine,Oct-Nov,0.5,NA
+Parablennius ruber,Apr,0.25,NA
+Parablennius ruber,May,0.2,NA
+Parablennius ruber,Jun,0.13043478260869565,NA
+Parablennius ruber,Jul,0.13636363636363635,NA
+Parablennius ruber,Aug,0.15384615384615385,NA
+Parablennius ruber,Sep,0.05263157894736842,NA
+Parablennius ruber,Oct-Nov,0.16666666666666666,NA
+Pholis gunnellus,Apr,0.375,Spring
+Pholis gunnellus,May,0.4,Spring
+Pholis gunnellus,Jun,0.043478260869565216,Spring
+Pholis gunnellus,Jul,0.045454545454545456,Spring
+Pholis gunnellus,Aug,0.07692307692307693,Spring
+Pholis gunnellus,Sep,0.05263157894736842,Spring
+Pholis gunnellus,Oct-Nov,0.3333333333333333,Spring
+Pleuronectidae,Apr,0.25,NA
+Pleuronectidae,May,0.2,NA
+Pleuronectidae,Jun,0.17391304347826086,NA
+Pleuronectidae,Jul,0.09090909090909091,NA
+Pleuronectidae,Aug,0,NA
+Pleuronectidae,Sep,0,NA
+Pleuronectidae,Oct-Nov,0.16666666666666666,NA
+Pollachius pollachius,Apr,0.875,Spring
+Pollachius pollachius,May,0.6,Spring
+Pollachius pollachius,Jun,0.34782608695652173,Spring
+Pollachius pollachius,Jul,0.3181818181818182,Spring
+Pollachius pollachius,Aug,0.3076923076923077,Spring
+Pollachius pollachius,Sep,0.21052631578947367,Spring
+Pollachius pollachius,Oct-Nov,0.8333333333333334,Spring
+Sardina pilchardus,Apr,0.625,Spring
+Sardina pilchardus,May,0.7,Spring
+Sardina pilchardus,Jun,0.30434782608695654,Spring
+Sardina pilchardus,Jul,0.45454545454545453,Spring
+Sardina pilchardus,Aug,0.46153846153846156,Spring
+Sardina pilchardus,Sep,0.2631578947368421,Spring
+Sardina pilchardus,Oct-Nov,0.6666666666666666,Spring
+Solea solea,Apr,0.125,NA
+Solea solea,May,0,NA
+Solea solea,Jun,0,NA
+Solea solea,Jul,0.5,NA
+Solea solea,Aug,0,NA
+Solea solea,Sep,0,NA
+Solea solea,Oct-Nov,0,NA
+Sprattus sprattus,Apr,0.75,NA
+Sprattus sprattus,May,0.9,NA
+Sprattus sprattus,Jun,1,NA
+Sprattus sprattus,Jul,1,NA
+Sprattus sprattus,Aug,0.8461538461538461,NA
+Sprattus sprattus,Sep,0.9473684210526315,NA
+Sprattus sprattus,Oct-Nov,1,NA
+Symphodus,Apr,0.25,NA
+Symphodus,May,0.2,NA
+Symphodus,Jun,0.17391304347826086,NA
+Symphodus,Jul,0.45454545454545453,NA
+Symphodus,Aug,0.07692307692307693,NA
+Symphodus,Sep,0.05263157894736842,NA
+Symphodus,Oct-Nov,0.6666666666666666,NA
+Taurulus bubalis,Apr,0.375,NA
+Taurulus bubalis,May,0.1,NA
+Taurulus bubalis,Jun,0.043478260869565216,NA
+Taurulus bubalis,Jul,0.2727272727272727,NA
+Taurulus bubalis,Aug,0.23076923076923078,NA
+Taurulus bubalis,Sep,0.10526315789473684,NA
+Taurulus bubalis,Oct-Nov,0.3333333333333333,NA
+Trachurus trachurus,Apr,0.125,Autumn
+Trachurus trachurus,May,0,Autumn
+Trachurus trachurus,Jun,0.08695652173913043,Autumn
+Trachurus trachurus,Jul,0.09090909090909091,Autumn
+Trachurus trachurus,Aug,0.23076923076923078,Autumn
+Trachurus trachurus,Sep,0.2631578947368421,Autumn
+Trachurus trachurus,Oct-Nov,0.8333333333333334,Autumn

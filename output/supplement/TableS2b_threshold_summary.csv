@@ -1,0 +1,3 @@
+marker,samples,retained_n,median_total_reads,median_fish_reads_retained,range_fish_reads_retained,median_fish_ASVs_retained,median_taxa_retained,samples_500_to_999,failed
+12S,103,90,5863,4444,631-60391,6,4,11,"B35W, B49W, B62W, B65W, B78W, B80W, B88W, B91W, B92W, B95W, B102W, B104W, B105W"
+16S,103,101,66073,53684,1821-146929,11,8,0,"B87W, B89W"

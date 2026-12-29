@@ -1,0 +1,2 @@
+response,detections,note,edf_doy,p_doy,edf_dist,p_dist,dev_expl,p_doy_wholeday,kindex_doy,kp_doy,subset
+Trisopterus_either,15,modelled,3.1651373121105344,0.22088797514074843,2.805674010470535,0.20552104199217774,0.8509278827705403,0.019,1.2097459372522554,0.9525,88 samples retained by both markers
